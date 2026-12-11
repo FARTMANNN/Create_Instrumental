@@ -1,0 +1,167 @@
+{
+ "credit": "Made with Blockbench",
+ "texture_size": [
+  32,
+  32
+ ],
+ "textures": {
+  "0": "create_instrumental:item/trumpet",
+  "particle": "create_instrumental:item/trumpet"
+ },
+ "elements": [
+  {
+   "from": [
+    7,
+    11.5,
+    6.1
+   ],
+   "to": [
+    7,
+    12,
+    6.9
+   ],
+   "rotation": {
+    "angle": 0,
+    "axis": "y",
+    "origin": [
+     7.5,
+     9,
+     6
+    ]
+   },
+   "faces": {
+    "north": {
+     "uv": [
+      0,
+      0,
+      0,
+      0.5
+     ],
+     "texture": "#0"
+    },
+    "east": {
+     "uv": [
+      10.5,
+      3,
+      11,
+      3.5
+     ],
+     "texture": "#0"
+    },
+    "south": {
+     "uv": [
+      0,
+      0,
+      0,
+      0.5
+     ],
+     "texture": "#0"
+    },
+    "west": {
+     "uv": [
+      10.5,
+      3.5,
+      11,
+      4
+     ],
+     "texture": "#0"
+    },
+    "up": {
+     "uv": [
+      0,
+      0,
+      0,
+      0.5
+     ],
+     "texture": "#0"
+    },
+    "down": {
+     "uv": [
+      0,
+      0,
+      0,
+      0.5
+     ],
+     "texture": "#0"
+    }
+   }
+  },
+  {
+   "from": [
+    6.5,
+    12,
+    6
+   ],
+   "to": [
+    7.5,
+    12.5,
+    7
+   ],
+   "rotation": {
+    "angle": 0,
+    "axis": "y",
+    "origin": [
+     7.5,
+     9,
+     6
+    ]
+   },
+   "faces": {
+    "north": {
+     "uv": [
+      10.5,
+      5,
+      11,
+      5.5
+     ],
+     "texture": "#0"
+    },
+    "east": {
+     "uv": [
+      10.5,
+      6,
+      11,
+      6.5
+     ],
+     "texture": "#0"
+    },
+    "south": {
+     "uv": [
+      6.5,
+      10.5,
+      7,
+      11
+     ],
+     "texture": "#0"
+    },
+    "west": {
+     "uv": [
+      10.5,
+      6.5,
+      11,
+      7
+     ],
+     "texture": "#0"
+    },
+    "up": {
+     "uv": [
+      7,
+      10.5,
+      7.5,
+      11
+     ],
+     "texture": "#0"
+    },
+    "down": {
+     "uv": [
+      10.5,
+      7,
+      11,
+      7.5
+     ],
+     "texture": "#0"
+    }
+   }
+  }
+ ]
+}

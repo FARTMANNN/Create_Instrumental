@@ -1,0 +1,64 @@
+package com.createinstrumental.client;
+
+import com.createinstrumental.CreateInstrumental;
+import com.createinstrumental.registry.ModItems;
+import com.mojang.blaze3d.platform.InputConstants;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.ModelEvent;
+import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
+import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
+import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
+import net.neoforged.neoforge.client.settings.KeyConflictContext;
+import org.lwjgl.glfw.GLFW;
+
+@EventBusSubscriber(modid = CreateInstrumental.MOD_ID, bus = EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
+public final class ClientSetup {
+    public static final String KEY_CATEGORY = "key.categories.create_instrumental";
+
+    public static final KeyMapping[] VALVE_KEYS = {
+            valveKey(1, GLFW.GLFW_KEY_J),
+            valveKey(2, GLFW.GLFW_KEY_K),
+            valveKey(3, GLFW.GLFW_KEY_L),
+    };
+
+    private static KeyMapping valveKey(int number, int defaultKey) {
+        return new KeyMapping("key.create_instrumental.valve_" + number, KeyConflictContext.IN_GAME,
+                InputConstants.Type.KEYSYM, defaultKey, KEY_CATEGORY);
+    }
+
+    @SubscribeEvent
+    public static void registerKeys(RegisterKeyMappingsEvent event) {
+        for (KeyMapping key : VALVE_KEYS) {
+            event.register(key);
+        }
+    }
+
+    @SubscribeEvent
+    public static void registerModels(ModelEvent.RegisterAdditional event) {
+        event.register(TrumpetRenderer.BODY);
+        for (var valve : TrumpetRenderer.VALVES) {
+            event.register(valve);
+        }
+    }
+
+    @SubscribeEvent
+    public static void registerItemExtensions(RegisterClientExtensionsEvent event) {
+        event.registerItem(new IClientItemExtensions() {
+            private TrumpetRenderer renderer;
+
+            @Override
+            public BlockEntityWithoutLevelRenderer getCustomRenderer() {
+                if (renderer == null) {
+                    renderer = new TrumpetRenderer();
+                }
+                return renderer;
+            }
+        }, ModItems.TRUMPET.get());
+    }
+
+    private ClientSetup() {}
+}
