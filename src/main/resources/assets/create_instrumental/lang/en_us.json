@@ -6,5 +6,20 @@
   "key.create_instrumental.valve_1": "Valve 1",
   "key.create_instrumental.valve_2": "Valve 2",
   "key.create_instrumental.valve_3": "Valve 3",
-  "message.create_instrumental.playing_mode.enter": "Playing Mode: hold left click to blow, mouse picks the harmonic, hold sneak to bend. Sneak + right-click to stop"
+  "message.create_instrumental.playing_mode.enter": "Playing Mode: hold left click to blow, mouse picks the harmonic, hold sneak to bend. Sneak + right-click to stop",
+  "item.create_instrumental.brass_tubing": "Brass Tubing",
+  "item.create_instrumental.trumpet_mouthpiece": "Trumpet Mouthpiece",
+  "item.create_instrumental.incomplete_trumpet_bell": "Incomplete Trumpet Bell",
+  "item.create_instrumental.trumpet_bell": "Trumpet Bell",
+  "item.create_instrumental.incomplete_valve_section": "Incomplete Valve Section",
+  "item.create_instrumental.valve_section": "Valve Section",
+  "item.create_instrumental.unpolished_trumpet": "Unpolished Trumpet",
+  "create_instrumental.ponder.trumpet_playing.header": "Playing the Trumpet",
+  "create_instrumental.ponder.trumpet_playing.text_1": "Trumpets are played from Playing Mode",
+  "create_instrumental.ponder.trumpet_playing.text_2": "Sneak and Right-Click while holding one to start playing",
+  "create_instrumental.ponder.trumpet_playing.text_3": "Hold Left-Click to blow a note",
+  "create_instrumental.ponder.trumpet_playing.text_4": "Move the mouse up and down to choose a harmonic on the meter",
+  "create_instrumental.ponder.trumpet_playing.text_5": "The three valve keys (J, K and L by default) lower the note, just like on a real trumpet",
+  "create_instrumental.ponder.trumpet_playing.text_6": "Hold Sneak to bend the pitch between harmonics",
+  "create_instrumental.ponder.trumpet_playing.text_7": "Sneak and Right-Click again, or press Esc, to stop playing"
 }

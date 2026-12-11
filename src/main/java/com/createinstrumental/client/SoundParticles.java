@@ -17,7 +17,7 @@ public final class SoundParticles {
         tick++;
         Vec3 bell = bellPosition(player);
         Vec3 forward = Vec3.directionFromRotation(0F, player.yBodyRot);
-        if (tick % 3 == 0) {
+        if (tick % 5 == 0) {
             double spread = 0.02;
             player.level().addParticle(ModParticles.SOUND_RING.get(), bell.x, bell.y, bell.z,
                     forward.x * 0.18 + (player.getRandom().nextDouble() - 0.5) * spread,
@@ -31,8 +31,19 @@ public final class SoundParticles {
         }
     }
 
+    /** A short puff from the bell, for a left click outside Playing Mode. */
+    public static void puff(Player player) {
+        Vec3 bell = bellPosition(player);
+        Vec3 forward = Vec3.directionFromRotation(0F, player.yBodyRot);
+        for (int i = 0; i < 3; i++) {
+            double speed = 0.1 + i * 0.05;
+            player.level().addParticle(ModParticles.SOUND_RING.get(), bell.x, bell.y, bell.z,
+                    forward.x * speed, 0, forward.z * speed);
+        }
+    }
+
     /** Roughly where the bell sits in Jack's pose: in front of the face, a little low and right. */
-    private static Vec3 bellPosition(Player player) {
+    public static Vec3 bellPosition(Player player) {
         float yaw = player.yBodyRot * Mth.DEG_TO_RAD;
         Vec3 forward = new Vec3(-Mth.sin(yaw), 0, Mth.cos(yaw));
         Vec3 right = new Vec3(-forward.z, 0, forward.x);

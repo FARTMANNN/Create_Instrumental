@@ -1,0 +1,14 @@
+{
+  "type": "create:cutting",
+  "ingredients": [
+    {
+      "tag": "c:ingots/brass"
+    }
+  ],
+  "processing_time": 200,
+  "results": [
+    {
+      "id": "create_instrumental:trumpet_mouthpiece"
+    }
+  ]
+}

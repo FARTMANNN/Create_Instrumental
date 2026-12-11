@@ -10,7 +10,8 @@ import net.neoforged.neoforge.client.IArmPoseTransformer;
 /**
  * Jack's two-handed trumpet pose (models-src/trumpet_pose.bbmodel), converted from
  * Blockbench: x and y flip sign, y becomes 24 - y, x/y rotations flip sign.
- * Used whenever a trumpet is held in the main hand.
+ * Used whenever a trumpet is held in the main hand. Re-applied after vanilla's idle
+ * sway, walking swing and attack swing (see HumanoidModelMixin) so the pose holds still.
  */
 public final class TrumpetArmPose {
     private static final float DEG = Mth.DEG_TO_RAD;
@@ -18,7 +19,7 @@ public final class TrumpetArmPose {
     public static final EnumProxy<HumanoidModel.ArmPose> PROXY = new EnumProxy<>(
             HumanoidModel.ArmPose.class, true, (IArmPoseTransformer) TrumpetArmPose::apply);
 
-    private static void apply(HumanoidModel<?> model, LivingEntity entity, HumanoidArm arm) {
+    public static void apply(HumanoidModel<?> model, LivingEntity entity, HumanoidArm arm) {
         boolean right = arm == HumanoidArm.RIGHT;
         var holding = right ? model.rightArm : model.leftArm;
         var support = right ? model.leftArm : model.rightArm;

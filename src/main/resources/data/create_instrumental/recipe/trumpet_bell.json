@@ -1,0 +1,76 @@
+{
+  "type": "create:sequenced_assembly",
+  "ingredient": {
+    "tag": "c:plates/brass"
+  },
+  "loops": 2,
+  "transitional_item": {
+    "id": "create_instrumental:incomplete_trumpet_bell"
+  },
+  "results": [
+    {
+      "id": "create_instrumental:trumpet_bell"
+    }
+  ],
+  "sequence": [
+    {
+      "type": "create:pressing",
+      "ingredients": [
+        {
+          "item": "create_instrumental:incomplete_trumpet_bell"
+        }
+      ],
+      "results": [
+        {
+          "id": "create_instrumental:incomplete_trumpet_bell"
+        }
+      ]
+    },
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "create_instrumental:incomplete_trumpet_bell"
+        },
+        {
+          "tag": "c:plates/brass"
+        }
+      ],
+      "results": [
+        {
+          "id": "create_instrumental:incomplete_trumpet_bell"
+        }
+      ]
+    },
+    {
+      "type": "create:pressing",
+      "ingredients": [
+        {
+          "item": "create_instrumental:incomplete_trumpet_bell"
+        }
+      ],
+      "results": [
+        {
+          "id": "create_instrumental:incomplete_trumpet_bell"
+        }
+      ]
+    },
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "create_instrumental:incomplete_trumpet_bell"
+        },
+        {
+          "tag": "create:sandpaper"
+        }
+      ],
+      "keep_held_item": true,
+      "results": [
+        {
+          "id": "create_instrumental:incomplete_trumpet_bell"
+        }
+      ]
+    }
+  ]
+}

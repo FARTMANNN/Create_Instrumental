@@ -1,0 +1,15 @@
+{
+  "type": "create:cutting",
+  "ingredients": [
+    {
+      "tag": "c:plates/brass"
+    }
+  ],
+  "processing_time": 150,
+  "results": [
+    {
+      "id": "create_instrumental:brass_tubing",
+      "count": 2
+    }
+  ]
+}

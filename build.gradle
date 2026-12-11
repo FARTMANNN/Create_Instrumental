@@ -116,11 +116,9 @@ configurations {
 }
 
 dependencies {
-    // Create, compiled against the exact jar the modpack ships (libs/ is git-ignored, see README).
-    // Only needed once we call Create's API; the pack provides Create at runtime.
-    if (file("libs/${create_jar}").exists()) {
-        compileOnly files("libs/${create_jar}")
-    }
+    // Create and Ponder, compiled against the exact jars the modpack ships (libs/ is git-ignored,
+    // see README). The pack provides them at runtime.
+    compileOnly fileTree(dir: 'libs', include: '*.jar')
 
     // Example optional mod dependency with JEI
     // The JEI API is declared for compile time use, while the full JEI artifact is used at runtime

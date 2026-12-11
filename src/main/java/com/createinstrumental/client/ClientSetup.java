@@ -36,6 +36,8 @@ public final class ClientSetup {
     @SubscribeEvent
     public static void clientSetup(FMLClientSetupEvent event) {
         PlayingMode.init();
+        net.createmod.ponder.foundation.PonderIndex.addPlugin(
+                new com.createinstrumental.client.ponder.InstrumentalPonderPlugin());
     }
 
     @SubscribeEvent

@@ -25,8 +25,9 @@ gradlew runClient    # dev client
 
 ## Local-only files (git-ignored)
 
-- `libs/create-1.21.1-6.0.10.jar`: copy it from the pack's `mods/` folder. Used to compile
-  against Create's API.
+- `libs/create-1.21.1-6.0.10.jar`: copy it from the pack's `mods/` folder, and
+  `libs/ponder-neoforge-1.0.82+mc1.21.1.jar`: extract it from inside the Create jar
+  (`META-INF/jarjar/`). Used to compile against Create's and Ponder's APIs.
 - `src/main/resources/assets/create_instrumental/sounds/trumpet/*.ogg`: placeholder trumpet
   samples taken from a soundfont whose license is not confirmed, so they are not committed.
   The real recordings will replace them.

@@ -22,7 +22,7 @@ public class SoundRingParticle extends TextureSheetParticle {
         this.gravity = 0F;
         this.hasPhysics = false;
         this.lifetime = 14 + random.nextInt(4);
-        this.startSize = 0.08F;
+        this.startSize = 0.05F;
         this.quadSize = startSize;
         pickSprite(sprites);
     }
@@ -31,8 +31,8 @@ public class SoundRingParticle extends TextureSheetParticle {
     public void tick() {
         super.tick();
         float progress = (float) age / lifetime;
-        this.quadSize = startSize + progress * 0.22F;
-        this.alpha = 1F - progress * progress;
+        this.quadSize = startSize + progress * 0.12F;
+        this.alpha = 0.75F * (1F - progress * progress);
     }
 
     @Override
