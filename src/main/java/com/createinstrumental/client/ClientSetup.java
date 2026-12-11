@@ -8,7 +8,9 @@ import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.ModelEvent;
+import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
@@ -28,6 +30,16 @@ public final class ClientSetup {
     private static KeyMapping valveKey(int number, int defaultKey) {
         return new KeyMapping("key.create_instrumental.valve_" + number, KeyConflictContext.IN_GAME,
                 InputConstants.Type.KEYSYM, defaultKey, KEY_CATEGORY);
+    }
+
+    @SubscribeEvent
+    public static void clientSetup(FMLClientSetupEvent event) {
+        PlayingMode.init();
+    }
+
+    @SubscribeEvent
+    public static void registerGuiLayers(RegisterGuiLayersEvent event) {
+        event.registerAboveAll(CreateInstrumental.id("harmonic_meter"), new MeterHud());
     }
 
     @SubscribeEvent

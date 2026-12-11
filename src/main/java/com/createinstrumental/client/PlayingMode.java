@@ -1,0 +1,189 @@
+package com.createinstrumental.client;
+
+import com.createinstrumental.CreateInstrumental;
+import com.createinstrumental.item.InstrumentItem;
+import net.minecraft.client.CameraType;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.network.chat.Component;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.CalculatePlayerTurnEvent;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.InputEvent;
+import net.neoforged.neoforge.client.event.MovementInputUpdateEvent;
+import net.neoforged.neoforge.client.event.RenderFrameEvent;
+import net.neoforged.neoforge.client.event.RenderGuiLayerEvent;
+import net.neoforged.neoforge.client.event.ScreenEvent;
+import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
+
+/**
+ * Client-side Playing Mode, shared by every instrument.
+ *
+ * <p>While active: the camera faces the player from the front, walking, jumping and
+ * mouse-look are locked, the hotbar and crosshair are hidden, and vertical mouse
+ * movement drives {@link #meter()} instead of the camera.
+ *
+ * <p>Leaves on sneak + right-click, any screen opening (Esc, inventory, chat),
+ * switching away from the instrument, taking damage, dying, or mounting something.
+ */
+@EventBusSubscriber(modid = CreateInstrumental.MOD_ID, value = Dist.CLIENT)
+public final class PlayingMode {
+    /** Mouse travel, in screen pixels, that sweeps the whole meter. */
+    private static final double PIXELS_PER_FULL_METER = 600.0;
+
+    private static boolean active;
+    private static ItemStack instrument = ItemStack.EMPTY;
+    private static CameraType previousCamera = CameraType.FIRST_PERSON;
+    private static double meter = 0.5;
+    private static double lastMouseY = Double.NaN;
+    /** The right-click that entered must be let go before another one can leave. */
+    private static boolean useReleasedSinceEnter;
+
+    public static void init() {
+        InstrumentItem.enterPlayingMode = PlayingMode::enter;
+    }
+
+    public static boolean isActive() {
+        return active;
+    }
+
+    /** 0 = bottom of the meter, 1 = top. */
+    public static double meter() {
+        return meter;
+    }
+
+    private static void enter(Player player) {
+        Minecraft mc = Minecraft.getInstance();
+        if (active || player != mc.player) {
+            return;
+        }
+        active = true;
+        instrument = player.getMainHandItem().getItem() instanceof InstrumentItem
+                ? player.getMainHandItem() : player.getOffhandItem();
+        previousCamera = mc.options.getCameraType();
+        mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
+        lastMouseY = Double.NaN;
+        useReleasedSinceEnter = false;
+        mc.player.displayClientMessage(Component.translatable("message.create_instrumental.playing_mode.enter"), true);
+    }
+
+    public static void exit() {
+        if (!active) {
+            return;
+        }
+        active = false;
+        instrument = ItemStack.EMPTY;
+        Minecraft mc = Minecraft.getInstance();
+        mc.options.setCameraType(previousCamera);
+        for (int i = 0; i < 3; i++) {
+            TrumpetValves.setPressed(i, false);
+        }
+    }
+
+    // ----- staying in or leaving the mode -----
+
+    @SubscribeEvent
+    public static void onClientTick(ClientTickEvent.Post event) {
+        Minecraft mc = Minecraft.getInstance();
+        LocalPlayer player = mc.player;
+        if (active && (player == null || !player.isAlive() || player.isPassenger() || player.hurtTime > 0
+                || !holdingInstrument(player))) {
+            exit();
+        }
+        if (active && !mc.options.keyUse.isDown()) {
+            useReleasedSinceEnter = true;
+        }
+        for (int i = 0; i < 3; i++) {
+            TrumpetValves.setPressed(i, active && ClientSetup.VALVE_KEYS[i].isDown());
+        }
+        TrumpetValves.tick();
+    }
+
+    private static boolean holdingInstrument(LocalPlayer player) {
+        return player.getMainHandItem().is(instrument.getItem()) || player.getOffhandItem().is(instrument.getItem());
+    }
+
+    @SubscribeEvent
+    public static void onScreenOpening(ScreenEvent.Opening event) {
+        exit();
+    }
+
+    // ----- input lock -----
+
+    @SubscribeEvent
+    public static void onMovementInput(MovementInputUpdateEvent event) {
+        if (!active) {
+            return;
+        }
+        var input = event.getInput();
+        input.forwardImpulse = 0;
+        input.leftImpulse = 0;
+        input.up = input.down = input.left = input.right = false;
+        input.jumping = false;
+        input.shiftKeyDown = false;
+    }
+
+    @SubscribeEvent
+    public static void onPlayerTurn(CalculatePlayerTurnEvent event) {
+        if (active) {
+            // Vanilla scales turning by (s * 0.6 + 0.2)^3, so this sensitivity means no turning.
+            event.setMouseSensitivity(-1.0 / 3.0);
+            event.setCinematicCameraEnabled(false);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onFrame(RenderFrameEvent.Pre event) {
+        if (!active) {
+            return;
+        }
+        Minecraft mc = Minecraft.getInstance();
+        double y = mc.mouseHandler.ypos();
+        if (!Double.isNaN(lastMouseY) && mc.mouseHandler.isMouseGrabbed()) {
+            double dy = y - lastMouseY;
+            if (mc.options.invertYMouse().get()) {
+                dy = -dy;
+            }
+            meter = Mth.clamp(meter - dy / PIXELS_PER_FULL_METER, 0.0, 1.0);
+        }
+        lastMouseY = y;
+    }
+
+    @SubscribeEvent
+    public static void onInteraction(InputEvent.InteractionKeyMappingTriggered event) {
+        if (!active) {
+            return;
+        }
+        Minecraft mc = Minecraft.getInstance();
+        if (event.isUseItem() && mc.options.keyShift.isDown() && useReleasedSinceEnter) {
+            exit();
+        }
+        // Left click will blow (step 3); nothing else may attack, mine or use items while playing.
+        event.setCanceled(true);
+        event.setSwingHand(false);
+    }
+
+    @SubscribeEvent
+    public static void onScroll(InputEvent.MouseScrollingEvent event) {
+        if (active) {
+            event.setCanceled(true);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onGuiLayer(RenderGuiLayerEvent.Pre event) {
+        if (active && (event.getName().equals(VanillaGuiLayers.HOTBAR)
+                || event.getName().equals(VanillaGuiLayers.CROSSHAIR)
+                || event.getName().equals(VanillaGuiLayers.EXPERIENCE_BAR)
+                || event.getName().equals(VanillaGuiLayers.SELECTED_ITEM_NAME))) {
+            event.setCanceled(true);
+        }
+    }
+
+    private PlayingMode() {}
+}

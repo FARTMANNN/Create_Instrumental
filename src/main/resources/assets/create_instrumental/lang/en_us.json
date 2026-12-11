@@ -1,10 +1,10 @@
 {
   "itemGroup.create_instrumental": "Create: Instrumental",
   "item.create_instrumental.trumpet": "Trumpet",
-  "message.create_instrumental.playing_mode_soon": "Playing Mode is coming in the next build",
   "subtitles.create_instrumental.trumpet": "Trumpet plays",
   "key.categories.create_instrumental": "Create: Instrumental",
   "key.create_instrumental.valve_1": "Valve 1",
   "key.create_instrumental.valve_2": "Valve 2",
-  "key.create_instrumental.valve_3": "Valve 3"
+  "key.create_instrumental.valve_3": "Valve 3",
+  "message.create_instrumental.playing_mode.enter": "Playing Mode: J K L for valves, mouse for the meter, sneak + right-click to stop"
 }
