@@ -43,6 +43,8 @@ public final class PlayingMode {
     private static double lastMouseY = Double.NaN;
     /** The right-click that entered must be let go before another one can leave. */
     private static boolean useReleasedSinceEnter;
+    /** After leaving with right-click, a held right-click must not re-enter. */
+    private static boolean useReleasedSinceExit = true;
 
     public static void init() {
         InstrumentItem.enterPlayingMode = PlayingMode::enter;
@@ -59,7 +61,7 @@ public final class PlayingMode {
 
     private static void enter(Player player) {
         Minecraft mc = Minecraft.getInstance();
-        if (active || player != mc.player) {
+        if (active || player != mc.player || !useReleasedSinceExit) {
             return;
         }
         active = true;
@@ -95,8 +97,11 @@ public final class PlayingMode {
                 || !holdingInstrument(player))) {
             exit();
         }
-        if (active && !mc.options.keyUse.isDown()) {
-            useReleasedSinceEnter = true;
+        if (!mc.options.keyUse.isDown()) {
+            useReleasedSinceExit = true;
+            if (active) {
+                useReleasedSinceEnter = true;
+            }
         }
         for (int i = 0; i < 3; i++) {
             TrumpetValves.setPressed(i, active && ClientSetup.VALVE_KEYS[i].isDown());
@@ -162,6 +167,7 @@ public final class PlayingMode {
         Minecraft mc = Minecraft.getInstance();
         if (event.isUseItem() && mc.options.keyShift.isDown() && useReleasedSinceEnter) {
             exit();
+            useReleasedSinceExit = false;
         }
         // Left click will blow (step 3); nothing else may attack, mine or use items while playing.
         event.setCanceled(true);
