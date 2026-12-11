@@ -6,5 +6,5 @@
   "key.create_instrumental.valve_1": "Valve 1",
   "key.create_instrumental.valve_2": "Valve 2",
   "key.create_instrumental.valve_3": "Valve 3",
-  "message.create_instrumental.playing_mode.enter": "Playing Mode: J K L for valves, mouse for the meter, sneak + right-click to stop"
+  "message.create_instrumental.playing_mode.enter": "Playing Mode: hold left click to blow, mouse for the harmonic, valves on your keys. Sneak + right-click to stop"
 }

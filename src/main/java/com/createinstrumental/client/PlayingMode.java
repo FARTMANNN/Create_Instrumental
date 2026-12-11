@@ -1,7 +1,9 @@
 package com.createinstrumental.client;
 
 import com.createinstrumental.CreateInstrumental;
+import com.createinstrumental.client.sound.TrumpetVoice;
 import com.createinstrumental.item.InstrumentItem;
+import com.createinstrumental.music.TrumpetPitch;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
@@ -27,15 +29,20 @@ import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 /**
  * Client-side Playing Mode, shared by every instrument.
  *
- * <p>While active: the camera faces the player from the front, walking, jumping and
+ * <p>While active: the camera looks at the player from a 3/4 front angle, walking, jumping and
  * mouse-look are locked, the hotbar and crosshair are hidden, and vertical mouse
- * movement drives {@link #meter()} instead of the camera.
+ * movement drives {@link #meter()} instead of the camera. Holding left click blows.
  *
  * <p>Leaves on sneak + right-click, any screen opening (Esc, inventory, chat),
  * switching away from the instrument, taking damage, dying, or mounting something.
  */
 @EventBusSubscriber(modid = CreateInstrumental.MOD_ID, value = Dist.CLIENT)
 public final class PlayingMode {
+    /** Camera placement while playing: degrees round from straight-on, look-down angle, distance. */
+    public static final float CAMERA_YAW_OFFSET = -40F;
+    public static final float CAMERA_PITCH = 12F;
+    public static final float CAMERA_DISTANCE = 2.8F;
+
     /** Mouse travel, in screen pixels, that sweeps the whole meter. */
     private static final double PIXELS_PER_FULL_METER = 600.0;
 
@@ -48,6 +55,9 @@ public final class PlayingMode {
     private static boolean useReleasedSinceEnter;
     /** After leaving with right-click, a held right-click must not re-enter. */
     private static boolean useReleasedSinceExit = true;
+    private static TrumpetVoice voice;
+    private static boolean blowing;
+    private static double writtenPitch = 72;
 
     public static void init() {
         InstrumentItem.enterPlayingMode = PlayingMode::enter;
@@ -55,6 +65,15 @@ public final class PlayingMode {
 
     public static boolean isActive() {
         return active;
+    }
+
+    public static boolean isBlowing() {
+        return blowing;
+    }
+
+    /** Written pitch (MIDI, fractional) the trumpet is set to right now. */
+    public static double writtenPitch() {
+        return writtenPitch;
     }
 
     /** 0 = bottom of the meter, 1 = top. */
@@ -74,6 +93,7 @@ public final class PlayingMode {
         mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
         lastMouseY = Double.NaN;
         useReleasedSinceEnter = false;
+        voice = new TrumpetVoice(player);
         mc.player.displayClientMessage(Component.translatable("message.create_instrumental.playing_mode.enter"), true);
     }
 
@@ -83,6 +103,11 @@ public final class PlayingMode {
         }
         active = false;
         instrument = ItemStack.EMPTY;
+        if (voice != null) {
+            voice.release();
+            voice = null;
+        }
+        blowing = false;
         Minecraft mc = Minecraft.getInstance();
         mc.options.setCameraType(previousCamera);
         for (int i = 0; i < 3; i++) {
@@ -110,6 +135,14 @@ public final class PlayingMode {
             TrumpetValves.setPressed(i, active && ClientSetup.VALVE_KEYS[i].isDown());
         }
         TrumpetValves.tick();
+
+        if (active && voice != null) {
+            int lowering = TrumpetPitch.valveLowering(
+                    TrumpetValves.isPressed(0), TrumpetValves.isPressed(1), TrumpetValves.isPressed(2));
+            writtenPitch = TrumpetPitch.writtenPitch(meter, lowering);
+            blowing = mc.screen == null && mc.options.keyAttack.isDown();
+            voice.tick(blowing, TrumpetPitch.toConcert(writtenPitch));
+        }
     }
 
     private static boolean holdingInstrument(LocalPlayer player) {

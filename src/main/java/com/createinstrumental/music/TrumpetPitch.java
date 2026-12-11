@@ -36,6 +36,25 @@ public final class TrumpetPitch {
         return (v1 ? 2 : 0) + (v2 ? 1 : 0) + (v3 ? 3 : 0);
     }
 
+    /**
+     * Written pitch for a meter position and valve combination. Pitch slides
+     * smoothly between neighbouring partials (no snapping).
+     */
+    public static double writtenPitch(double meter, int valveLowering) {
+        double f = Math.max(0.0, Math.min(PARTIAL_COUNT - 1.0, meter * PARTIAL_COUNT - 0.5));
+        int i = (int) Math.floor(f);
+        double t = f - i;
+        double open = i + 1 < PARTIAL_COUNT
+                ? OPEN_NOTES[i] + (OPEN_NOTES[i + 1] - OPEN_NOTES[i]) * t
+                : OPEN_NOTES[i];
+        return open - valveLowering;
+    }
+
+    /** A B-flat trumpet sounds a whole tone below written pitch. */
+    public static double toConcert(double writtenPitch) {
+        return writtenPitch - 2.0;
+    }
+
     public static String noteName(int midi) {
         return NAMES[Math.floorMod(midi, 12)] + (Math.floorDiv(midi, 12) - 1);
     }
