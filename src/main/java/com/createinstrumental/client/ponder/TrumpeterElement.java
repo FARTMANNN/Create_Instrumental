@@ -73,7 +73,7 @@ public class TrumpeterElement extends AnimatedSceneElementBase {
             return;
         }
         Minecraft mc = Minecraft.getInstance();
-        skin = mc.player != null ? mc.player.getSkin() : DefaultPlayerSkin.getDefaultSkin();
+        skin = mc.player != null ? mc.player.getSkin() : DefaultPlayerSkin.get(net.minecraft.Util.NIL_UUID);
         boolean slim = skin.model() == PlayerSkin.Model.SLIM;
         model = new PlayerModel<>(mc.getEntityModels().bakeLayer(slim ? ModelLayers.PLAYER_SLIM : ModelLayers.PLAYER), slim);
     }
