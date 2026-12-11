@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "  S",
+    "SIS",
+    "S  "
+  ],
+  "key": {
+    "S": { "item": "create:brass_sheet" },
+    "I": { "item": "create:brass_ingot" }
+  },
+  "result": { "id": "create_instrumental:trumpet", "count": 1 }
+}

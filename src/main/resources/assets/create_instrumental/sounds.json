@@ -1,0 +1,164 @@
+{
+  "trumpet.fs3.attack": {
+    "subtitle": "subtitles.create_instrumental.trumpet",
+    "sounds": [
+      {
+        "name": "create_instrumental:trumpet/trumpet_fs3_attack",
+        "stream": false
+      }
+    ]
+  },
+  "trumpet.fs3.loop": {
+    "subtitle": "subtitles.create_instrumental.trumpet",
+    "sounds": [
+      {
+        "name": "create_instrumental:trumpet/trumpet_fs3_loop",
+        "stream": false
+      }
+    ]
+  },
+  "trumpet.bb3.attack": {
+    "subtitle": "subtitles.create_instrumental.trumpet",
+    "sounds": [
+      {
+        "name": "create_instrumental:trumpet/trumpet_bb3_attack",
+        "stream": false
+      }
+    ]
+  },
+  "trumpet.bb3.loop": {
+    "subtitle": "subtitles.create_instrumental.trumpet",
+    "sounds": [
+      {
+        "name": "create_instrumental:trumpet/trumpet_bb3_loop",
+        "stream": false
+      }
+    ]
+  },
+  "trumpet.d4.attack": {
+    "subtitle": "subtitles.create_instrumental.trumpet",
+    "sounds": [
+      {
+        "name": "create_instrumental:trumpet/trumpet_d4_attack",
+        "stream": false
+      }
+    ]
+  },
+  "trumpet.d4.loop": {
+    "subtitle": "subtitles.create_instrumental.trumpet",
+    "sounds": [
+      {
+        "name": "create_instrumental:trumpet/trumpet_d4_loop",
+        "stream": false
+      }
+    ]
+  },
+  "trumpet.fs4.attack": {
+    "subtitle": "subtitles.create_instrumental.trumpet",
+    "sounds": [
+      {
+        "name": "create_instrumental:trumpet/trumpet_fs4_attack",
+        "stream": false
+      }
+    ]
+  },
+  "trumpet.fs4.loop": {
+    "subtitle": "subtitles.create_instrumental.trumpet",
+    "sounds": [
+      {
+        "name": "create_instrumental:trumpet/trumpet_fs4_loop",
+        "stream": false
+      }
+    ]
+  },
+  "trumpet.bb4.attack": {
+    "subtitle": "subtitles.create_instrumental.trumpet",
+    "sounds": [
+      {
+        "name": "create_instrumental:trumpet/trumpet_bb4_attack",
+        "stream": false
+      }
+    ]
+  },
+  "trumpet.bb4.loop": {
+    "subtitle": "subtitles.create_instrumental.trumpet",
+    "sounds": [
+      {
+        "name": "create_instrumental:trumpet/trumpet_bb4_loop",
+        "stream": false
+      }
+    ]
+  },
+  "trumpet.d5.attack": {
+    "subtitle": "subtitles.create_instrumental.trumpet",
+    "sounds": [
+      {
+        "name": "create_instrumental:trumpet/trumpet_d5_attack",
+        "stream": false
+      }
+    ]
+  },
+  "trumpet.d5.loop": {
+    "subtitle": "subtitles.create_instrumental.trumpet",
+    "sounds": [
+      {
+        "name": "create_instrumental:trumpet/trumpet_d5_loop",
+        "stream": false
+      }
+    ]
+  },
+  "trumpet.fs5.attack": {
+    "subtitle": "subtitles.create_instrumental.trumpet",
+    "sounds": [
+      {
+        "name": "create_instrumental:trumpet/trumpet_fs5_attack",
+        "stream": false
+      }
+    ]
+  },
+  "trumpet.fs5.loop": {
+    "subtitle": "subtitles.create_instrumental.trumpet",
+    "sounds": [
+      {
+        "name": "create_instrumental:trumpet/trumpet_fs5_loop",
+        "stream": false
+      }
+    ]
+  },
+  "trumpet.bb5.attack": {
+    "subtitle": "subtitles.create_instrumental.trumpet",
+    "sounds": [
+      {
+        "name": "create_instrumental:trumpet/trumpet_bb5_attack",
+        "stream": false
+      }
+    ]
+  },
+  "trumpet.bb5.loop": {
+    "subtitle": "subtitles.create_instrumental.trumpet",
+    "sounds": [
+      {
+        "name": "create_instrumental:trumpet/trumpet_bb5_loop",
+        "stream": false
+      }
+    ]
+  },
+  "trumpet.d6.attack": {
+    "subtitle": "subtitles.create_instrumental.trumpet",
+    "sounds": [
+      {
+        "name": "create_instrumental:trumpet/trumpet_d6_attack",
+        "stream": false
+      }
+    ]
+  },
+  "trumpet.d6.loop": {
+    "subtitle": "subtitles.create_instrumental.trumpet",
+    "sounds": [
+      {
+        "name": "create_instrumental:trumpet/trumpet_d6_loop",
+        "stream": false
+      }
+    ]
+  }
+}
