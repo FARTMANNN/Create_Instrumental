@@ -14,7 +14,6 @@ import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
-import net.neoforged.neoforge.client.settings.KeyConflictContext;
 import org.lwjgl.glfw.GLFW;
 
 @EventBusSubscriber(modid = CreateInstrumental.MOD_ID, bus = EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
@@ -28,7 +27,7 @@ public final class ClientSetup {
     };
 
     private static KeyMapping valveKey(int number, int defaultKey) {
-        return new KeyMapping("key.create_instrumental.valve_" + number, KeyConflictContext.IN_GAME,
+        return new KeyMapping("key.create_instrumental.valve_" + number, PlayingModeContext.INSTANCE,
                 InputConstants.Type.KEYSYM, defaultKey, KEY_CATEGORY);
     }
 

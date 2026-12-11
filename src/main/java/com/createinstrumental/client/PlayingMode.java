@@ -10,6 +10,9 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.api.distmarker.Dist;
+import java.util.Set;
+import net.minecraft.client.KeyMapping;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.CalculatePlayerTurnEvent;
@@ -119,6 +122,29 @@ public final class PlayingMode {
     }
 
     // ----- input lock -----
+
+    /**
+     * Swallows every keybind except the ones Playing Mode needs, before vanilla or
+     * any other mod reads them this tick. Esc still works because it isn't a keybind.
+     */
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    public static void blockOtherKeybinds(ClientTickEvent.Pre event) {
+        if (!active) {
+            return;
+        }
+        Minecraft mc = Minecraft.getInstance();
+        Set<KeyMapping> allowed = Set.of(mc.options.keyUse, mc.options.keyAttack, mc.options.keyShift,
+                mc.options.keyScreenshot, ClientSetup.VALVE_KEYS[0], ClientSetup.VALVE_KEYS[1],
+                ClientSetup.VALVE_KEYS[2]);
+        for (KeyMapping key : mc.options.keyMappings) {
+            if (!allowed.contains(key)) {
+                key.setDown(false);
+                while (key.consumeClick()) {
+                    // drain queued presses
+                }
+            }
+        }
+    }
 
     @SubscribeEvent
     public static void onMovementInput(MovementInputUpdateEvent event) {
