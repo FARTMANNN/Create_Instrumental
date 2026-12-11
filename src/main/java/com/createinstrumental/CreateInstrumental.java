@@ -2,6 +2,7 @@ package com.createinstrumental;
 
 import com.createinstrumental.registry.ModCreativeTabs;
 import com.createinstrumental.registry.ModItems;
+import com.createinstrumental.registry.ModParticles;
 import com.createinstrumental.registry.ModSounds;
 import com.mojang.logging.LogUtils;
 import net.minecraft.resources.ResourceLocation;
@@ -18,6 +19,7 @@ public final class CreateInstrumental {
         ModItems.ITEMS.register(modBus);
         ModSounds.SOUNDS.register(modBus);
         ModCreativeTabs.TABS.register(modBus);
+        ModParticles.PARTICLES.register(modBus);
     }
 
     public static ResourceLocation id(String path) {

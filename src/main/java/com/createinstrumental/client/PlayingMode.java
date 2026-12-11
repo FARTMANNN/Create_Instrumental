@@ -58,6 +58,7 @@ public final class PlayingMode {
     private static TrumpetVoice voice;
     private static boolean blowing;
     private static double writtenPitch = 72;
+    private static boolean bending;
 
     public static void init() {
         InstrumentItem.enterPlayingMode = PlayingMode::enter;
@@ -69,6 +70,11 @@ public final class PlayingMode {
 
     public static boolean isBlowing() {
         return blowing;
+    }
+
+    /** True while sneak is held, so the pitch follows the mouse instead of snapping. */
+    public static boolean isBending() {
+        return bending;
     }
 
     /** Written pitch (MIDI, fractional) the trumpet is set to right now. */
@@ -108,6 +114,7 @@ public final class PlayingMode {
             voice = null;
         }
         blowing = false;
+        bending = false;
         Minecraft mc = Minecraft.getInstance();
         mc.options.setCameraType(previousCamera);
         for (int i = 0; i < 3; i++) {
@@ -139,9 +146,16 @@ public final class PlayingMode {
         if (active && voice != null) {
             int lowering = TrumpetPitch.valveLowering(
                     TrumpetValves.isPressed(0), TrumpetValves.isPressed(1), TrumpetValves.isPressed(2));
-            writtenPitch = TrumpetPitch.writtenPitch(meter, lowering);
+            // Snaps to the harmonic by default; holding sneak lets the pitch bend freely.
+            bending = mc.options.keyShift.isDown();
+            writtenPitch = bending
+                    ? TrumpetPitch.writtenPitch(meter, lowering)
+                    : TrumpetPitch.snappedPitch(meter, lowering);
             blowing = mc.screen == null && mc.options.keyAttack.isDown();
             voice.tick(blowing, TrumpetPitch.toConcert(writtenPitch));
+            if (blowing) {
+                SoundParticles.tick(player, writtenPitch);
+            }
         }
     }
 

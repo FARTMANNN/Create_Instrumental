@@ -50,6 +50,11 @@ public final class TrumpetPitch {
         return open - valveLowering;
     }
 
+    /** Written pitch snapped to the partial whose band the meter is in. */
+    public static double snappedPitch(double meter, int valveLowering) {
+        return openNote(nearestPartial(meter)) - valveLowering;
+    }
+
     /** A B-flat trumpet sounds a whole tone below written pitch. */
     public static double toConcert(double writtenPitch) {
         return writtenPitch - 2.0;

@@ -64,7 +64,9 @@ public final class MeterHud implements LayeredDraw.Layer {
         g.pose().scale(2F, 2F, 1F);
         g.drawString(font, note, -font.width(note) / 2, 0, blowing ? LABEL_ACTIVE : LABEL, true);
         g.pose().popPose();
-        String tune = inTune ? "in tune" : (cents > 0 ? "+" : "") + cents + "c";
+        String tune = PlayingMode.isBending()
+                ? "bend " + (cents > 0 ? "+" : "") + cents + "c"
+                : inTune ? "in tune" : (cents > 0 ? "+" : "") + cents + "c";
         g.drawString(font, tune, left + (PANEL_W - font.width(tune)) / 2, panelTop + 24,
                 inTune ? IN_TUNE : OFF_TUNE, false);
 

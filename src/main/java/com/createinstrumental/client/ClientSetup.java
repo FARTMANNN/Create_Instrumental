@@ -11,6 +11,8 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.ModelEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
+import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
+import com.createinstrumental.registry.ModParticles;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
@@ -37,6 +39,11 @@ public final class ClientSetup {
     }
 
     @SubscribeEvent
+    public static void registerParticles(RegisterParticleProvidersEvent event) {
+        event.registerSpriteSet(ModParticles.SOUND_RING.get(), SoundRingParticle.Provider::new);
+    }
+
+    @SubscribeEvent
     public static void registerGuiLayers(RegisterGuiLayersEvent event) {
         event.registerAboveAll(CreateInstrumental.id("harmonic_meter"), new MeterHud());
     }
@@ -60,6 +67,13 @@ public final class ClientSetup {
     public static void registerItemExtensions(RegisterClientExtensionsEvent event) {
         event.registerItem(new IClientItemExtensions() {
             private TrumpetRenderer renderer;
+
+            @Override
+            public net.minecraft.client.model.HumanoidModel.ArmPose getArmPose(
+                    net.minecraft.world.entity.LivingEntity entity, net.minecraft.world.InteractionHand hand,
+                    net.minecraft.world.item.ItemStack stack) {
+                return hand == net.minecraft.world.InteractionHand.MAIN_HAND ? TrumpetArmPose.get() : null;
+            }
 
             @Override
             public BlockEntityWithoutLevelRenderer getCustomRenderer() {

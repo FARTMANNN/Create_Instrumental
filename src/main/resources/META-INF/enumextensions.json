@@ -1,0 +1,13 @@
+{
+  "entries": [
+    {
+      "enum": "net/minecraft/client/model/HumanoidModel$ArmPose",
+      "name": "CREATE_INSTRUMENTAL_TRUMPET",
+      "constructor": "(ZLnet/neoforged/neoforge/client/IArmPoseTransformer;)V",
+      "parameters": {
+        "class": "com/createinstrumental/client/TrumpetArmPose",
+        "field": "PROXY"
+      }
+    }
+  ]
+}
