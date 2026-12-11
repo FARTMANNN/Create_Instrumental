@@ -17,7 +17,6 @@ import net.minecraft.client.KeyMapping;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.CalculatePlayerTurnEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.InputEvent;
 import net.neoforged.neoforge.client.event.MovementInputUpdateEvent;
@@ -29,8 +28,9 @@ import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 /**
  * Client-side Playing Mode, shared by every instrument.
  *
- * <p>While active: the camera looks at the player from a 3/4 front angle, walking, jumping and
- * mouse-look are locked, the hotbar and crosshair are hidden, and vertical mouse
+ * <p>While active: the camera looks at the player from a 3/4 front angle, walking and jumping
+ * are locked, mouse left/right still turns you but up/down only moves the meter, the scroll
+ * wheel sets the dynamics, the hotbar and crosshair are hidden, and vertical mouse
  * movement drives {@link #meter()} instead of the camera. Holding left click blows.
  *
  * <p>Leaves on sneak + right-click, any screen opening (Esc, inventory, chat),
@@ -39,7 +39,7 @@ import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 @EventBusSubscriber(modid = CreateInstrumental.MOD_ID, value = Dist.CLIENT)
 public final class PlayingMode {
     /** Camera placement while playing: degrees round from straight-on, look-down angle, distance. */
-    public static final float CAMERA_YAW_OFFSET = -40F;
+    public static final float CAMERA_YAW_OFFSET = 40F;
     public static final float CAMERA_PITCH = 12F;
     public static final float CAMERA_DISTANCE = 2.8F;
 
@@ -59,6 +59,11 @@ public final class PlayingMode {
     private static boolean blowing;
     private static double writtenPitch = 72;
     private static boolean bending;
+    private static float previousPitch;
+    /** Dynamics, 0 = pp .. 5 = ff, changed with the scroll wheel. */
+    private static int dynamic = 3;
+    public static final String[] DYNAMIC_NAMES = {"pp", "p", "mp", "mf", "f", "ff"};
+    private static final float[] DYNAMIC_VOLUMES = {0.25F, 0.4F, 0.55F, 0.7F, 0.85F, 1.0F};
 
     public static void init() {
         InstrumentItem.enterPlayingMode = PlayingMode::enter;
@@ -70,6 +75,14 @@ public final class PlayingMode {
 
     public static boolean isBlowing() {
         return blowing;
+    }
+
+    public static int dynamic() {
+        return dynamic;
+    }
+
+    public static float volume() {
+        return DYNAMIC_VOLUMES[dynamic];
     }
 
     /** True while sneak is held, so the pitch follows the mouse instead of snapping. */
@@ -100,6 +113,10 @@ public final class PlayingMode {
         lastMouseY = Double.NaN;
         useReleasedSinceEnter = false;
         voice = new TrumpetVoice(player);
+        // Level the head out so the trumpet points forward; it's put back on exit.
+        previousPitch = player.getXRot();
+        player.setXRot(0F);
+        player.xRotO = 0F;
         mc.player.displayClientMessage(Component.translatable("message.create_instrumental.playing_mode.enter"), true);
     }
 
@@ -117,6 +134,10 @@ public final class PlayingMode {
         bending = false;
         Minecraft mc = Minecraft.getInstance();
         mc.options.setCameraType(previousCamera);
+        if (mc.player != null) {
+            mc.player.setXRot(previousPitch);
+            mc.player.xRotO = previousPitch;
+        }
         for (int i = 0; i < 3; i++) {
             TrumpetValves.setPressed(i, false);
         }
@@ -152,6 +173,7 @@ public final class PlayingMode {
                     ? TrumpetPitch.writtenPitch(meter, lowering)
                     : TrumpetPitch.snappedPitch(meter, lowering);
             blowing = mc.screen == null && mc.options.keyAttack.isDown();
+            voice.setVolume(volume());
             voice.tick(blowing, TrumpetPitch.toConcert(writtenPitch));
             if (blowing) {
                 SoundParticles.tick(player, writtenPitch);
@@ -207,15 +229,6 @@ public final class PlayingMode {
     }
 
     @SubscribeEvent
-    public static void onPlayerTurn(CalculatePlayerTurnEvent event) {
-        if (active) {
-            // Vanilla scales turning by (s * 0.6 + 0.2)^3, so this sensitivity means no turning.
-            event.setMouseSensitivity(-1.0 / 3.0);
-            event.setCinematicCameraEnabled(false);
-        }
-    }
-
-    @SubscribeEvent
     public static void onFrame(RenderFrameEvent.Pre event) {
         if (!active) {
             return;
@@ -251,6 +264,8 @@ public final class PlayingMode {
     public static void onScroll(InputEvent.MouseScrollingEvent event) {
         if (active) {
             event.setCanceled(true);
+            int step = event.getScrollDeltaY() > 0 ? 1 : event.getScrollDeltaY() < 0 ? -1 : 0;
+            dynamic = Mth.clamp(dynamic + step, 0, DYNAMIC_NAMES.length - 1);
         }
     }
 

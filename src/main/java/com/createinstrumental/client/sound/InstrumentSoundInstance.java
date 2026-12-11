@@ -37,6 +37,12 @@ public class InstrumentSoundInstance extends AbstractTickableSoundInstance {
         this.pitch = ratio();
     }
 
+    public void setTargetVolume(float volume) {
+        if (targetVolume > 0F) {
+            this.targetVolume = volume;
+        }
+    }
+
     public void fadeOut() {
         this.targetVolume = 0F;
         this.fadeStep = RELEASE_STEP;

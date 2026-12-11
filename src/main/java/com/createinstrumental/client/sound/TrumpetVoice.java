@@ -11,7 +11,7 @@ import net.minecraft.world.entity.Entity;
  * moves too far from the current recording it crossfades to a closer one.
  */
 public class TrumpetVoice {
-    private static final float VOLUME = 1.0F;
+    private float volume = 1.0F;
     /** Semitones a recording may be shifted before switching to a closer one. */
     private static final double MAX_SHIFT = 3.0;
 
@@ -24,6 +24,17 @@ public class TrumpetVoice {
 
     public TrumpetVoice(Entity player) {
         this.player = player;
+    }
+
+    /** Dynamics: applied to the playing note right away, fading smoothly. */
+    public void setVolume(float volume) {
+        this.volume = volume;
+        if (attack != null) {
+            attack.setTargetVolume(volume);
+        }
+        if (loop != null) {
+            loop.setTargetVolume(volume);
+        }
     }
 
     public boolean isSounding() {
@@ -44,7 +55,7 @@ public class TrumpetVoice {
         }
         ticksSinceStart++;
         if (loop == null && attack != null && ticksSinceStart >= sample.loopStartTicks()) {
-            loop = play(sample, true, 0.2F * VOLUME, 0.4F);
+            loop = play(sample, true, 0.2F * volume, 0.4F);
             attack.fadeOut();
             attack = null;
         }
@@ -59,7 +70,7 @@ public class TrumpetVoice {
     private void startNote() {
         sample = TrumpetSamples.nearest(concertPitch);
         ticksSinceStart = 0;
-        attack = play(sample, false, VOLUME, 1F);
+        attack = play(sample, false, volume, 1F);
         loop = null;
     }
 
@@ -68,7 +79,7 @@ public class TrumpetVoice {
         fade(loop);
         attack = null;
         sample = TrumpetSamples.nearest(concertPitch);
-        loop = play(sample, true, 0.1F * VOLUME, 0.3F);
+        loop = play(sample, true, 0.1F * volume, 0.3F);
     }
 
     public void release() {
@@ -87,7 +98,7 @@ public class TrumpetVoice {
 
     private InstrumentSoundInstance play(TrumpetSamples.Sample s, boolean looping, float startVolume, float fadeStep) {
         var event = (looping ? ModSounds.TRUMPET_LOOP : ModSounds.TRUMPET_ATTACK).get(s.name()).get();
-        var instance = new InstrumentSoundInstance(event, player, s, looping, startVolume, VOLUME, fadeStep);
+        var instance = new InstrumentSoundInstance(event, player, s, looping, startVolume, volume, fadeStep);
         instance.setTargetPitch(concertPitch);
         Minecraft.getInstance().getSoundManager().play(instance);
         return instance;

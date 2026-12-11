@@ -17,7 +17,7 @@ public final class SoundParticles {
         tick++;
         Vec3 bell = bellPosition(player);
         Vec3 forward = Vec3.directionFromRotation(0F, player.yBodyRot);
-        if (tick % 5 == 0) {
+        if (tick % 3 == 0) {
             double spread = 0.02;
             player.level().addParticle(ModParticles.SOUND_RING.get(), bell.x, bell.y, bell.z,
                     forward.x * 0.18 + (player.getRandom().nextDouble() - 0.5) * spread,
@@ -48,7 +48,7 @@ public final class SoundParticles {
         Vec3 forward = new Vec3(-Mth.sin(yaw), 0, Mth.cos(yaw));
         Vec3 right = new Vec3(-forward.z, 0, forward.x);
         return player.position()
-                .add(0, player.getEyeHeight() - 0.05, 0)
+                .add(0, player.getEyeHeight() - 0.15, 0)
                 .add(forward.scale(1.3))
                 .add(right.scale(-0.02));
     }

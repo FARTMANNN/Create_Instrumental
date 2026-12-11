@@ -24,6 +24,9 @@ public class TrumpetRenderer extends BlockEntityWithoutLevelRenderer {
             part("trumpet_valve_1"), part("trumpet_valve_2"), part("trumpet_valve_3")
     };
 
+    /** When set (Ponder scenes), valve press amounts to draw instead of the local player's. */
+    public static float[] valveOverride;
+
     public TrumpetRenderer() {
         super(Minecraft.getInstance().getBlockEntityRenderDispatcher(), Minecraft.getInstance().getEntityModels());
     }
@@ -44,7 +47,9 @@ public class TrumpetRenderer extends BlockEntityWithoutLevelRenderer {
 
         draw(mc, BODY, pose, consumer, light, overlay);
         for (int i = 0; i < 3; i++) {
-            float down = held ? TrumpetValves.amount(i, partialTick) * TrumpetValves.TRAVEL_PIXELS / 16F : 0F;
+            float amount = valveOverride != null ? valveOverride[i]
+                    : held ? TrumpetValves.amount(i, partialTick) : 0F;
+            float down = amount * TrumpetValves.TRAVEL_PIXELS / 16F;
             pose.pushPose();
             pose.translate(0F, -down, 0F);
             draw(mc, VALVES[i], pose, consumer, light, overlay);

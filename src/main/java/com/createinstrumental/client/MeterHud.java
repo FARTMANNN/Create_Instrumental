@@ -11,16 +11,16 @@ import net.minecraft.network.chat.Component;
 /**
  * Playing Mode HUD, on the right of the screen:
  * <ul>
- *   <li>note readout: the note you're on and how many cents sharp or flat, lit while blowing</li>
+ *   <li>note readout: the note you're on, tuning or bend in cents, and the dynamic (pp..ff)</li>
  *   <li>harmonic meter: a tick and note name per partial, the cursor's band highlighted</li>
  *   <li>valve buttons 1 2 3 with their keys, pressed down while held</li>
  * </ul>
- * Drawn with plain fills in Create's brass palette; it can move to a texture later.
+ * {@link #draw} is shared with the Ponder scene, which feeds it a scripted {@link State}.
  */
 public final class MeterHud implements LayeredDraw.Layer {
     private static final int BAR_W = 10;
     private static final int BAR_H = 150;
-    private static final int PANEL_W = 64;
+    public static final int PANEL_W = 64;
 
     private static final int PANEL = 0xC01E120C;
     private static final int RIM = 0xFF995A3D;
@@ -36,60 +36,75 @@ public final class MeterHud implements LayeredDraw.Layer {
     private static final int VALVE_UP = 0xFFBF8E55;
     private static final int VALVE_DOWN = 0xFF724731;
 
+    /** Everything the HUD shows. */
+    public record State(double meter, double writtenPitch, boolean blowing, boolean bending, int dynamic,
+                        float[] valves, Component[] keys) {}
+
     @Override
     public void render(GuiGraphics g, DeltaTracker delta) {
         if (!PlayingMode.isActive()) {
             return;
         }
+        float pt = delta.getGameTimeDeltaPartialTick(false);
+        float[] valves = new float[3];
+        Component[] keys = new Component[3];
+        for (int i = 0; i < 3; i++) {
+            valves[i] = TrumpetValves.amount(i, pt);
+            keys[i] = ClientSetup.VALVE_KEYS[i].getTranslatedKeyMessage();
+        }
+        State state = new State(PlayingMode.meter(), PlayingMode.writtenPitch(), PlayingMode.isBlowing(),
+                PlayingMode.isBending(), PlayingMode.dynamic(), valves, keys);
+        draw(g, g.guiWidth() - 8, g.guiHeight() / 2, state, 1F);
+    }
+
+    /** Draws the panel with its right edge at {@code right}, vertically centred on {@code centerY}. */
+    public static void draw(GuiGraphics g, int right, int centerY, State s, float alpha) {
         Font font = Minecraft.getInstance().font;
-        int right = g.guiWidth() - 8;
         int left = right - PANEL_W;
         int barX = right - BAR_W - 10;
-        int barTop = (g.guiHeight() - BAR_H) / 2 + 6;
+        int barTop = centerY - BAR_H / 2 + 6;
         int barBottom = barTop + BAR_H;
-        int panelTop = barTop - 34;
+        int panelTop = barTop - 40;
         int panelBottom = barBottom + 36;
 
-        panel(g, left, panelTop, right, panelBottom);
+        panel(g, left, panelTop, right, panelBottom, alpha);
 
         // ---- note readout ----
-        double written = PlayingMode.writtenPitch();
-        int nearest = (int) Math.round(written);
-        int cents = (int) Math.round((written - nearest) * 100);
-        boolean blowing = PlayingMode.isBlowing();
+        int nearest = (int) Math.round(s.writtenPitch());
+        int cents = (int) Math.round((s.writtenPitch() - nearest) * 100);
         boolean inTune = Math.abs(cents) <= 10;
         String note = TrumpetPitch.noteName(nearest);
         g.pose().pushPose();
         g.pose().translate(left + PANEL_W / 2F, panelTop + 6, 0);
         g.pose().scale(2F, 2F, 1F);
-        g.drawString(font, note, -font.width(note) / 2, 0, blowing ? LABEL_ACTIVE : LABEL, true);
+        g.drawString(font, note, -font.width(note) / 2, 0, a(s.blowing() ? LABEL_ACTIVE : LABEL, alpha), true);
         g.pose().popPose();
-        String tune = PlayingMode.isBending()
+        String tune = s.bending()
                 ? "bend " + (cents > 0 ? "+" : "") + cents + "c"
                 : inTune ? "in tune" : (cents > 0 ? "+" : "") + cents + "c";
         g.drawString(font, tune, left + (PANEL_W - font.width(tune)) / 2, panelTop + 24,
-                inTune ? IN_TUNE : OFF_TUNE, false);
+                a(inTune && !s.bending() ? IN_TUNE : OFF_TUNE, alpha), false);
+        String dyn = PlayingMode.DYNAMIC_NAMES[s.dynamic()];
+        g.drawString(font, dyn, left + (PANEL_W - font.width(dyn)) / 2, panelTop + 33, a(LABEL, alpha), false);
 
         // ---- harmonic meter ----
-        g.fill(barX - 1, barTop - 1, barX + BAR_W + 1, barBottom + 1, RIM);
-        g.fill(barX, barTop, barX + BAR_W, barBottom, BAR);
-        double meter = PlayingMode.meter();
-        int current = TrumpetPitch.nearestPartial(meter);
-        int lowering = TrumpetPitch.valveLowering(
-                TrumpetValves.isPressed(0), TrumpetValves.isPressed(1), TrumpetValves.isPressed(2));
+        g.fill(barX - 1, barTop - 1, barX + BAR_W + 1, barBottom + 1, a(RIM, alpha));
+        g.fill(barX, barTop, barX + BAR_W, barBottom, a(BAR, alpha));
+        int current = TrumpetPitch.nearestPartial(s.meter());
+        int lowering = TrumpetPitch.valveLowering(s.valves()[0] > 0.5F, s.valves()[1] > 0.5F, s.valves()[2] > 0.5F);
         double band = (double) BAR_H / TrumpetPitch.PARTIAL_COUNT;
         int bandIndex = current - TrumpetPitch.LOWEST_PARTIAL;
         g.fill(barX, barBottom - (int) Math.round((bandIndex + 1) * band),
-                barX + BAR_W, barBottom - (int) Math.round(bandIndex * band), BAND);
+                barX + BAR_W, barBottom - (int) Math.round(bandIndex * band), a(BAND, alpha));
         for (int partial = TrumpetPitch.LOWEST_PARTIAL; partial <= TrumpetPitch.HIGHEST_PARTIAL; partial++) {
             int y = toY(TrumpetPitch.meterPosition(partial), barTop);
-            g.fill(barX - 3, y, barX + BAR_W + 3, y + 1, TICK);
+            g.fill(barX - 3, y, barX + BAR_W + 3, y + 1, a(TICK, alpha));
             String name = TrumpetPitch.noteName(TrumpetPitch.openNote(partial) - lowering);
             g.drawString(font, name, barX - 6 - font.width(name), y - 4,
-                    partial == current ? LABEL_ACTIVE : LABEL, false);
+                    a(partial == current ? LABEL_ACTIVE : LABEL, alpha), false);
         }
-        int cursorY = toY(meter, barTop);
-        g.fill(barX - 5, cursorY - 1, barX + BAR_W + 5, cursorY + 1, CURSOR);
+        int cursorY = toY(s.meter(), barTop);
+        g.fill(barX - 5, cursorY - 1, barX + BAR_W + 5, cursorY + 1, a(CURSOR, alpha));
 
         // ---- valves ----
         int valveY = barBottom + 8;
@@ -97,23 +112,29 @@ public final class MeterHud implements LayeredDraw.Layer {
         int firstX = left + (PANEL_W - spacing * 2) / 2;
         for (int i = 0; i < 3; i++) {
             int cx = firstX + i * spacing;
-            float press = TrumpetValves.amount(i, delta.getGameTimeDeltaPartialTick(false));
+            float press = s.valves()[i];
             int drop = Math.round(press * 2);
-            g.fill(cx - 6, valveY + 2, cx + 6, valveY + 12, RIM);
-            g.fill(cx - 5, valveY + drop, cx + 5, valveY + 9 + drop, press > 0.5F ? VALVE_DOWN : VALVE_UP);
-            g.fill(cx - 5, valveY + drop, cx + 5, valveY + 1 + drop, RIM_LIGHT);
-            Component key = ClientSetup.VALVE_KEYS[i].getTranslatedKeyMessage();
-            g.drawString(font, key, cx - font.width(key) / 2, valveY + 15, LABEL, false);
+            g.fill(cx - 6, valveY + 2, cx + 6, valveY + 12, a(RIM, alpha));
+            g.fill(cx - 5, valveY + drop, cx + 5, valveY + 9 + drop, a(press > 0.5F ? VALVE_DOWN : VALVE_UP, alpha));
+            g.fill(cx - 5, valveY + drop, cx + 5, valveY + 1 + drop, a(RIM_LIGHT, alpha));
+            Component key = s.keys()[i];
+            g.drawString(font, key, cx - font.width(key) / 2, valveY + 15, a(LABEL, alpha), false);
         }
     }
 
-    private static void panel(GuiGraphics g, int x0, int y0, int x1, int y1) {
-        g.fill(x0 + 1, y0, x1 - 1, y1, PANEL);
-        g.fill(x0, y0 + 1, x1, y1 - 1, PANEL);
-        g.fill(x0 + 1, y0, x1 - 1, y0 + 1, RIM_LIGHT);
-        g.fill(x0 + 1, y1 - 1, x1 - 1, y1, RIM);
-        g.fill(x0, y0 + 1, x0 + 1, y1 - 1, RIM);
-        g.fill(x1 - 1, y0 + 1, x1, y1 - 1, RIM);
+    private static int a(int argb, float alpha) {
+        int base = (argb >>> 24) & 0xFF;
+        int out = Math.max(4, Math.round(base * alpha));
+        return (out << 24) | (argb & 0xFFFFFF);
+    }
+
+    private static void panel(GuiGraphics g, int x0, int y0, int x1, int y1, float alpha) {
+        g.fill(x0 + 1, y0, x1 - 1, y1, a(PANEL, alpha));
+        g.fill(x0, y0 + 1, x1, y1 - 1, a(PANEL, alpha));
+        g.fill(x0 + 1, y0, x1 - 1, y0 + 1, a(RIM_LIGHT, alpha));
+        g.fill(x0 + 1, y1 - 1, x1 - 1, y1, a(RIM, alpha));
+        g.fill(x0, y0 + 1, x0 + 1, y1 - 1, a(RIM, alpha));
+        g.fill(x1 - 1, y0 + 1, x1, y1 - 1, a(RIM, alpha));
     }
 
     private static int toY(double position, int top) {

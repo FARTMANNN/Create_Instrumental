@@ -1,63 +1,129 @@
 package com.createinstrumental.client.ponder;
 
+import com.createinstrumental.music.TrumpetPitch;
 import com.createinstrumental.registry.ModItems;
-import com.createinstrumental.registry.ModParticles;
+import java.util.function.Consumer;
 import net.createmod.catnip.math.Pointing;
 import net.createmod.ponder.api.scene.SceneBuilder;
 import net.createmod.ponder.api.scene.SceneBuildingUtil;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 
 public final class TrumpetScenes {
 
-    /** How to play: entering Playing Mode, blowing, the meter, valves, bending and stopping. */
+    /**
+     * A player (wearing the viewer's skin) demonstrates Playing Mode with the real HUD on
+     * screen: blowing, climbing the harmonics, every valve combination, bending, dynamics.
+     */
     public static void playing(SceneBuilder scene, SceneBuildingUtil util) {
         scene.title("trumpet_playing", "Playing the Trumpet");
         scene.configureBasePlate(0, 0, 5);
         scene.showBasePlate();
         scene.idle(10);
 
+        // Fresh performer, HUD and script state every time the scene (re)starts.
+        TrumpetPerformance[] perf = new TrumpetPerformance[1];
+        PlayingHudElement[] hud = new PlayingHudElement[1];
+        Vec3 feet = new Vec3(2.5, 1, 2.5);
+        scene.addInstruction(ps -> {
+            perf[0] = new TrumpetPerformance();
+            TrumpeterElement player = new TrumpeterElement(feet, 0F, perf[0]);
+            player.setVisible(true);
+            player.forceApplyFade(1F);
+            ps.addElement(player);
+            hud[0] = new PlayingHudElement(perf[0]);
+            hud[0].setVisible(false);
+            ps.addElement(hud[0]);
+        });
+        Consumer<Consumer<TrumpetPerformance>> act = change -> scene.addInstruction(ps -> change.accept(perf[0]));
+        Vec3 head = feet.add(0, 2, 0);
+        Vec3 bell = feet.add(0, 1.5, 1.3);
         ItemStack trumpet = new ItemStack(ModItems.TRUMPET.get());
-        Vec3 spot = util.vector().topOf(2, 0, 2);
-        scene.world().createItemEntity(spot.add(0, 0.5, 0), Vec3.ZERO, trumpet);
         scene.idle(15);
 
-        scene.overlay().showText(70).text("Trumpets are played from Playing Mode")
-                .pointAt(spot).placeNearTarget().attachKeyFrame();
-        scene.idle(80);
-
-        scene.overlay().showControls(spot.add(0, 1, 0), Pointing.DOWN, 60).rightClick().whileSneaking()
+        // ---- entering ----
+        scene.overlay().showControls(head.add(0, 0.4, 0), Pointing.DOWN, 50).rightClick().whileSneaking()
                 .withItem(trumpet);
-        scene.overlay().showText(60).text("Sneak and Right-Click while holding one to start playing")
-                .pointAt(spot).placeNearTarget();
-        scene.idle(70);
-
-        scene.overlay().showControls(spot.add(0, 1, 0), Pointing.DOWN, 70).leftClick();
-        scene.overlay().showText(70).text("Hold Left-Click to blow a note")
-                .pointAt(spot).placeNearTarget().attachKeyFrame();
-        scene.effects().emitParticles(spot.add(-0.4, 0.5, 0),
-                (level, x, y, z) -> level.addParticle(ModParticles.SOUND_RING.get(), x, y, z, -0.12, 0, 0), 1, 60);
-        scene.effects().emitParticles(spot.add(-0.4, 0.7, 0),
-                (level, x, y, z) -> level.addParticle(ParticleTypes.NOTE, x, y, z, 0.3, 0, 0), 0.2F, 60);
-        scene.idle(80);
-
-        scene.overlay().showText(80).text("Move the mouse up and down to choose a harmonic on the meter")
-                .pointAt(spot).placeNearTarget();
+        scene.overlay().showText(60).text("Hold a Trumpet and Sneak + Right-Click to enter Playing Mode")
+                .pointAt(head).placeNearTarget().attachKeyFrame();
+        scene.idle(65);
+        scene.addInstruction(ps -> {
+            hud[0].setVisible(true);
+            hud[0].setFade(1F);
+        });
+        scene.overlay().showText(80)
+                .text("The Playing Mode panel shows your note, the harmonic meter and the valves")
+                .pointAt(head).placeNearTarget();
         scene.idle(90);
 
-        scene.overlay().showText(90)
-                .text("The three valve keys (J, K and L by default) lower the note, just like on a real trumpet")
-                .pointAt(spot).placeNearTarget().attachKeyFrame();
-        scene.idle(100);
+        // ---- blowing ----
+        scene.overlay().showControls(head.add(0, 0.4, 0), Pointing.DOWN, 40).leftClick();
+        act.accept(p -> p.blowing = true);
+        scene.overlay().showText(60).text("Hold Left-Click to blow")
+                .pointAt(bell).placeNearTarget().attachKeyFrame();
+        scene.idle(70);
 
-        scene.overlay().showText(70).text("Hold Sneak to bend the pitch between harmonics")
-                .pointAt(spot).placeNearTarget();
-        scene.idle(80);
+        // ---- harmonics ----
+        scene.overlay().showText(110)
+                .text("Move the mouse up and down to climb the harmonics. The pitch snaps to each one")
+                .pointAt(head).placeNearTarget().attachKeyFrame();
+        for (int partial = 2; partial <= 8; partial++) {
+            int target = partial;
+            act.accept(p -> p.meterTarget = TrumpetPitch.meterPosition(target));
+            scene.idle(14);
+        }
+        for (int partial = 7; partial >= 3; partial--) {
+            int target = partial;
+            act.accept(p -> p.meterTarget = TrumpetPitch.meterPosition(target));
+            scene.idle(8);
+        }
+        act.accept(p -> p.meterTarget = TrumpetPitch.meterPosition(4));
+        scene.idle(15);
 
-        scene.overlay().showText(70).text("Sneak and Right-Click again, or press Esc, to stop playing")
-                .pointAt(spot).placeNearTarget().attachKeyFrame();
-        scene.idle(80);
+        // ---- valves: a chromatic walk down from C5 using every combination ----
+        scene.overlay().showText(150)
+                .text("The valve keys lower the note: valve 1 by two semitones, valve 2 by one, valve 3 by three")
+                .pointAt(bell).placeNearTarget().attachKeyFrame();
+        boolean[][] fingerings = {
+                {false, true, false}, {true, false, false}, {true, true, false}, {false, true, true},
+                {true, false, true}, {true, true, true}, {false, false, false}};
+        for (boolean[] f : fingerings) {
+            act.accept(p -> p.press(f[0], f[1], f[2]));
+            scene.idle(18);
+        }
+        scene.idle(10);
+
+        // ---- bending ----
+        act.accept(p -> p.bending = true);
+        scene.overlay().showText(90).text("Hold Sneak to bend smoothly between harmonics")
+                .pointAt(head).placeNearTarget().attachKeyFrame();
+        act.accept(p -> p.meterTarget = TrumpetPitch.meterPosition(5));
+        scene.idle(30);
+        act.accept(p -> p.meterTarget = TrumpetPitch.meterPosition(3) + 0.03);
+        scene.idle(35);
+        act.accept(p -> p.meterTarget = TrumpetPitch.meterPosition(4));
+        scene.idle(30);
+        act.accept(p -> p.bending = false);
+
+        // ---- dynamics ----
+        scene.overlay().showControls(head.add(0, 0.4, 0), Pointing.DOWN, 60).scroll();
+        scene.overlay().showText(80).text("Scroll to play softer or louder, from pp up to ff")
+                .pointAt(bell).placeNearTarget().attachKeyFrame();
+        for (int d = 0; d <= 5; d++) {
+            int dyn = d;
+            act.accept(p -> p.dynamic = dyn);
+            scene.idle(14);
+        }
+        act.accept(p -> p.dynamic = 3);
+        scene.idle(10);
+
+        // ---- stopping ----
+        act.accept(p -> p.blowing = false);
+        scene.overlay().showText(70).text("Sneak + Right-Click again, or press Esc, to stop playing")
+                .pointAt(head).placeNearTarget().attachKeyFrame();
+        scene.idle(40);
+        scene.addInstruction(ps -> hud[0].setVisible(false));
+        scene.idle(40);
         scene.markAsFinished();
     }
 
