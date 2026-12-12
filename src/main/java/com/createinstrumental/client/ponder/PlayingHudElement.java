@@ -43,12 +43,17 @@ public class PlayingHudElement extends AnimatedOverlayElementBase {
         int h = 132;
         // Left side: Ponder's text boxes appear to the right of what they point at.
         int x0 = 14;
-        int y0 = screen.height / 2 - h / 2 - 10;
+        // Drawn at 80% so it clears Ponder's title box above and the buttons below.
+        float scale = 0.8F;
+        int y0 = Math.round(screen.height / 2F - h * scale / 2F + 4);
 
         g.flush();
         RenderSystem.disableDepthTest();
         g.pose().pushPose();
         g.pose().translate(0, 0, 600);
+        g.pose().translate(x0, y0, 0);
+        g.pose().scale(scale, scale, 1F);
+        g.pose().translate(-x0, -y0, 0);
 
         frame(g, x0, y0, x0 + w, y0 + h);
 

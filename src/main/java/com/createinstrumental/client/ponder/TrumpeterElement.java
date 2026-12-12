@@ -2,6 +2,7 @@ package com.createinstrumental.client.ponder;
 
 import com.createinstrumental.client.TrumpetArmPose;
 import com.createinstrumental.client.TrumpetRenderer;
+import com.createinstrumental.music.TrumpetPitch;
 import com.createinstrumental.registry.ModItems;
 import com.createinstrumental.registry.ModParticles;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -48,6 +49,8 @@ public class TrumpeterElement extends AnimatedSceneElementBase {
     @Override
     public void tick(PonderScene scene) {
         performance.tick();
+        PonderTrumpetVoice.tick(this, performance.blowing,
+                TrumpetPitch.toConcert(performance.writtenPitch()), performance.dynamic);
         if (!performance.blowing) {
             return;
         }
