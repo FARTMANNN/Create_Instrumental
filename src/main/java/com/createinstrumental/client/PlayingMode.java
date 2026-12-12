@@ -3,6 +3,8 @@ package com.createinstrumental.client;
 import com.createinstrumental.CreateInstrumental;
 import com.createinstrumental.client.sound.TrumpetVoice;
 import com.createinstrumental.item.InstrumentItem;
+import com.createinstrumental.music.Instrument;
+import com.createinstrumental.music.TrombonePitch;
 import com.createinstrumental.music.TrumpetPitch;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
@@ -29,7 +31,8 @@ import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
  * Client-side Playing Mode, shared by every instrument.
  *
  * <p>While active: the camera looks at the player from a 3/4 front angle, walking and jumping
- * are locked, mouse left/right still turns you but up/down only moves the meter, the scroll
+ * are locked, the mouse no longer turns you (up/down moves the meter, left/right moves a
+ * trombone's slide), the scroll
  * wheel sets the dynamics, the hotbar and crosshair are hidden, and vertical mouse
  * movement drives {@link #meter()} instead of the camera. Holding left click blows.
  *
@@ -43,14 +46,24 @@ public final class PlayingMode {
     public static final float CAMERA_PITCH = 12F;
     public static final float CAMERA_DISTANCE = 2.8F;
 
+    /** The trombone is longer: the camera stands further back. */
+    public static final float TROMBONE_CAMERA_DISTANCE = 3.6F;
+
     /** Mouse travel, in screen pixels, that sweeps the whole meter. */
     private static final double PIXELS_PER_FULL_METER = 600.0;
+    /** Mouse travel, in screen pixels, that runs the trombone slide from 1st to 7th position. */
+    private static final double PIXELS_PER_FULL_SLIDE = 500.0;
 
     private static boolean active;
     private static ItemStack instrument = ItemStack.EMPTY;
     private static CameraType previousCamera = CameraType.FIRST_PERSON;
     private static double meter = 0.5;
     private static double lastMouseY = Double.NaN;
+    private static double lastMouseX = Double.NaN;
+    private static Instrument kind = Instrument.TRUMPET;
+    /** Trombone slide, 0 = closed (1st position) .. 1 = all the way out (7th). */
+    private static double slide;
+    private static double slidePosition = 1;
     /** The right-click that entered must be let go before another one can leave. */
     private static boolean useReleasedSinceEnter;
     /** After leaving with right-click, a held right-click must not re-enter. */
@@ -95,6 +108,24 @@ public final class PlayingMode {
         return writtenPitch;
     }
 
+    public static Instrument instrument() {
+        return kind;
+    }
+
+    /** Trombone slide position, 1..7 (fractional while gliding with Sneak). */
+    public static double slidePosition() {
+        return slidePosition;
+    }
+
+    /** How far the slide is out, in model pixels, for the arm pose and the renderer. */
+    public static float slideOffsetPixels() {
+        return active && kind == Instrument.TROMBONE ? (float) (slidePosition - 1) : 0F;
+    }
+
+    public static float cameraDistance() {
+        return kind == Instrument.TROMBONE ? TROMBONE_CAMERA_DISTANCE : CAMERA_DISTANCE;
+    }
+
     /** 0 = bottom of the meter, 1 = top. */
     public static double meter() {
         return meter;
@@ -108,6 +139,10 @@ public final class PlayingMode {
         active = true;
         instrument = player.getMainHandItem().getItem() instanceof InstrumentItem
                 ? player.getMainHandItem() : player.getOffhandItem();
+        kind = ((InstrumentItem) instrument.getItem()).instrument();
+        slide = 0;
+        slidePosition = 1;
+        lastMouseX = Double.NaN;
         previousCamera = mc.options.getCameraType();
         mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
         lastMouseY = Double.NaN;
@@ -117,7 +152,9 @@ public final class PlayingMode {
         previousPitch = player.getXRot();
         player.setXRot(0F);
         player.xRotO = 0F;
-        mc.player.displayClientMessage(Component.translatable("message.create_instrumental.playing_mode.enter"), true);
+        mc.player.displayClientMessage(Component.translatable(kind == Instrument.TROMBONE
+                ? "message.create_instrumental.playing_mode.enter.trombone"
+                : "message.create_instrumental.playing_mode.enter"), true);
     }
 
     public static void exit() {
@@ -165,18 +202,27 @@ public final class PlayingMode {
         TrumpetValves.tick();
 
         if (active && voice != null) {
-            int lowering = TrumpetPitch.valveLowering(
-                    TrumpetValves.isPressed(0), TrumpetValves.isPressed(1), TrumpetValves.isPressed(2));
-            // Snaps to the harmonic by default; holding sneak lets the pitch bend freely.
             bending = mc.options.keyShift.isDown();
-            writtenPitch = bending
-                    ? TrumpetPitch.writtenPitch(meter, lowering)
-                    : TrumpetPitch.snappedPitch(meter, lowering);
+            double concert;
+            if (kind == Instrument.TROMBONE) {
+                // The lips always lock onto a partial; Sneak frees the slide for a glissando.
+                slidePosition = TrombonePitch.position(slide, !bending);
+                writtenPitch = TrombonePitch.pitch(meter, slidePosition);
+                concert = writtenPitch;
+            } else {
+                int lowering = TrumpetPitch.valveLowering(
+                        TrumpetValves.isPressed(0), TrumpetValves.isPressed(1), TrumpetValves.isPressed(2));
+                // Snaps to the harmonic by default; holding sneak lets the pitch bend freely.
+                writtenPitch = bending
+                        ? TrumpetPitch.writtenPitch(meter, lowering)
+                        : TrumpetPitch.snappedPitch(meter, lowering);
+                concert = TrumpetPitch.toConcert(writtenPitch);
+            }
             blowing = mc.screen == null && mc.options.keyAttack.isDown();
             voice.setVolume(volume());
-            voice.tick(blowing, TrumpetPitch.toConcert(writtenPitch));
+            voice.tick(blowing, concert);
             if (blowing) {
-                SoundParticles.tick(player, writtenPitch);
+                SoundParticles.tick(player, writtenPitch, kind);
             }
         }
     }
@@ -234,6 +280,12 @@ public final class PlayingMode {
             return;
         }
         Minecraft mc = Minecraft.getInstance();
+        double x = mc.mouseHandler.xpos();
+        if (kind == Instrument.TROMBONE && !Double.isNaN(lastMouseX) && mc.mouseHandler.isMouseGrabbed()) {
+            // mouse right pushes the slide out
+            slide = Mth.clamp(slide + (x - lastMouseX) / PIXELS_PER_FULL_SLIDE, 0.0, 1.0);
+        }
+        lastMouseX = x;
         double y = mc.mouseHandler.ypos();
         if (!Double.isNaN(lastMouseY) && mc.mouseHandler.isMouseGrabbed()) {
             double dy = y - lastMouseY;

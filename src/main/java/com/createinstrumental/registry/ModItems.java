@@ -1,6 +1,7 @@
 package com.createinstrumental.registry;
 
 import com.createinstrumental.CreateInstrumental;
+import com.createinstrumental.item.TromboneItem;
 import com.createinstrumental.item.TrumpetItem;
 import com.simibubi.create.content.processing.sequenced.SequencedAssemblyItem;
 import net.minecraft.world.item.Item;
@@ -24,6 +25,19 @@ public final class ModItems {
     public static final DeferredItem<Item> TRUMPET_VALVE = ITEMS.registerSimpleItem("trumpet_valve");
     public static final DeferredItem<Item> UNPOLISHED_TRUMPET = ITEMS.registerSimpleItem(
             "unpolished_trumpet", new Item.Properties().stacksTo(1));
+
+    public static final DeferredItem<TromboneItem> TROMBONE =
+            ITEMS.register("trombone", () -> new TromboneItem(new Item.Properties().stacksTo(1)));
+
+    // ---- trombone parts ----
+    public static final DeferredItem<SequencedAssemblyItem> INCOMPLETE_TROMBONE_SLIDE = ITEMS.register(
+            "incomplete_trombone_slide", () -> new SequencedAssemblyItem(new Item.Properties()));
+    public static final DeferredItem<Item> TROMBONE_SLIDE = ITEMS.registerSimpleItem("trombone_slide");
+    public static final DeferredItem<SequencedAssemblyItem> INCOMPLETE_TROMBONE_BELL = ITEMS.register(
+            "incomplete_trombone_bell", () -> new SequencedAssemblyItem(new Item.Properties()));
+    public static final DeferredItem<Item> TROMBONE_BELL = ITEMS.registerSimpleItem("trombone_bell");
+    public static final DeferredItem<Item> UNPOLISHED_TROMBONE = ITEMS.registerSimpleItem(
+            "unpolished_trombone", new Item.Properties().stacksTo(1));
 
     private ModItems() {}
 }

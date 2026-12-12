@@ -8,7 +8,9 @@ import net.minecraft.world.entity.Entity;
 /**
  * Turns "blowing at this pitch" into sounds: an attack sample when the note starts,
  * then the sustain loop for as long as the player keeps blowing. When the pitch
- * moves too far from the current recording it crossfades to a closer one.
+ * moves too far from the current recording it crossfades to a closer one. Used by
+ * the trombone too, until it has recordings of its own: its range sits an octave lower,
+ * so the trumpet samples are played at up to half speed.
  */
 public class TrumpetVoice {
     private float volume = 1.0F;
@@ -50,7 +52,9 @@ public class TrumpetVoice {
         }
         if (sample == null) {
             startNote();
-        } else if (Math.abs(concertPitch - sample.concertPitch()) > MAX_SHIFT) {
+        } else if (Math.abs(concertPitch - sample.concertPitch()) > MAX_SHIFT
+                && TrumpetSamples.nearest(concertPitch) != sample) {
+            // (below the lowest recording, e.g. the trombone's low notes, there is nothing closer: keep shifting)
             switchSample();
         }
         ticksSinceStart++;

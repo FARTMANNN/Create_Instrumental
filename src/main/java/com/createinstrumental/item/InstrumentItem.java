@@ -1,5 +1,6 @@
 package com.createinstrumental.item;
 
+import com.createinstrumental.music.Instrument;
 import java.util.function.Consumer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
@@ -16,8 +17,15 @@ public abstract class InstrumentItem extends Item {
     /** Set by the client at startup; a no-op on dedicated servers. */
     public static Consumer<Player> enterPlayingMode = player -> {};
 
-    protected InstrumentItem(Properties properties) {
+    private final Instrument instrument;
+
+    protected InstrumentItem(Instrument instrument, Properties properties) {
         super(properties);
+        this.instrument = instrument;
+    }
+
+    public Instrument instrument() {
+        return instrument;
     }
 
     @Override

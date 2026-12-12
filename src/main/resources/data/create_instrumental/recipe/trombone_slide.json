@@ -1,0 +1,63 @@
+{
+  "type": "create:sequenced_assembly",
+  "ingredient": {
+    "item": "create_instrumental:brass_tubing"
+  },
+  "loops": 2,
+  "transitional_item": {
+    "id": "create_instrumental:incomplete_trombone_slide"
+  },
+  "results": [
+    {
+      "id": "create_instrumental:trombone_slide"
+    }
+  ],
+  "sequence": [
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "create_instrumental:incomplete_trombone_slide"
+        },
+        {
+          "item": "create_instrumental:brass_tubing"
+        }
+      ],
+      "results": [
+        {
+          "id": "create_instrumental:incomplete_trombone_slide"
+        }
+      ]
+    },
+    {
+      "type": "create:pressing",
+      "ingredients": [
+        {
+          "item": "create_instrumental:incomplete_trombone_slide"
+        }
+      ],
+      "results": [
+        {
+          "id": "create_instrumental:incomplete_trombone_slide"
+        }
+      ]
+    },
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "create_instrumental:incomplete_trombone_slide"
+        },
+        {
+          "tag": "create:sandpaper"
+        }
+      ],
+      "results": [
+        {
+          "id": "create_instrumental:incomplete_trombone_slide"
+        }
+      ],
+      "keep_held_item": true
+    }
+  ]
+}

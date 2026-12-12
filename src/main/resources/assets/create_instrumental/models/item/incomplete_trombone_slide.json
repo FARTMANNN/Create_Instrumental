@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "create_instrumental:item/incomplete_trombone_slide"
+  }
+}

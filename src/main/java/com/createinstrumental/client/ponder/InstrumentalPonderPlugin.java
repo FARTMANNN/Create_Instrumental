@@ -6,7 +6,7 @@ import net.createmod.ponder.api.registration.PonderPlugin;
 import net.createmod.ponder.api.registration.PonderSceneRegistrationHelper;
 import net.minecraft.resources.ResourceLocation;
 
-/** Registers the trumpet's Ponder scene (hold W over the item). */
+/** Registers the instruments' Ponder scenes (hold W over the item). */
 public class InstrumentalPonderPlugin implements PonderPlugin {
     @Override
     public String getModId() {
@@ -17,5 +17,7 @@ public class InstrumentalPonderPlugin implements PonderPlugin {
     public void registerScenes(PonderSceneRegistrationHelper<ResourceLocation> helper) {
         helper.forComponents(ModItems.TRUMPET.getId())
                 .addStoryBoard("trumpet/playing", TrumpetScenes::playing);
+        helper.forComponents(ModItems.TROMBONE.getId())
+                .addStoryBoard("trombone/playing", TromboneScenes::playing);
     }
 }

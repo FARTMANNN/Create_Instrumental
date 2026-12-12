@@ -22,5 +22,19 @@
   "create_instrumental.ponder.trumpet_playing.text_5": "The valve keys lower the note: valve 1 by two semitones, valve 2 by one, valve 3 by three",
   "create_instrumental.ponder.trumpet_playing.text_6": "Hold Sneak to bend smoothly between harmonics",
   "create_instrumental.ponder.trumpet_playing.text_7": "Scroll to play softer or louder, from pp up to ff",
-  "create_instrumental.ponder.trumpet_playing.text_8": "Sneak + Right-Click again, or press Esc, to stop playing"
+  "create_instrumental.ponder.trumpet_playing.text_8": "Sneak + Right-Click again, or press Esc, to stop playing",
+  "item.create_instrumental.trombone": "Trombone",
+  "item.create_instrumental.unpolished_trombone": "Unpolished Trombone",
+  "item.create_instrumental.trombone_slide": "Trombone Slide",
+  "item.create_instrumental.incomplete_trombone_slide": "Incomplete Trombone Slide",
+  "item.create_instrumental.trombone_bell": "Trombone Bell",
+  "item.create_instrumental.incomplete_trombone_bell": "Incomplete Trombone Bell",
+  "message.create_instrumental.playing_mode.enter.trombone": "Playing Mode: hold left click to blow, mouse up/down picks the harmonic, left/right moves the slide, sneak to glide, scroll for volume. Sneak + right-click to stop",
+  "create_instrumental.ponder.trombone_playing.header": "Playing the Trombone",
+  "create_instrumental.ponder.trombone_playing.text_1": "Hold a Trombone and Sneak + Right-Click to enter Playing Mode",
+  "create_instrumental.ponder.trombone_playing.text_2": "Hold Left-Click to blow. Mouse up and down picks the harmonic, as on the trumpet",
+  "create_instrumental.ponder.trombone_playing.text_3": "Instead of valves, move the mouse left and right to work the slide. Each of its seven positions lowers the note a semitone",
+  "create_instrumental.ponder.trombone_playing.text_4": "Hold Sneak and the slide stops snapping: glide between notes for the classic trombone smear",
+  "create_instrumental.ponder.trombone_playing.text_5": "Scroll for softer or louder",
+  "create_instrumental.ponder.trombone_playing.text_6": "Sneak + Right-Click again, or press Esc, to stop playing"
 }

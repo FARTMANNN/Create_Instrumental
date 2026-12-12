@@ -1,5 +1,6 @@
 package com.createinstrumental.mixin;
 
+import com.createinstrumental.client.TromboneArmPose;
 import com.createinstrumental.client.TrumpetArmPose;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.world.entity.HumanoidArm;
@@ -26,6 +27,12 @@ public abstract class HumanoidModelMixin {
             TrumpetArmPose.apply(model, entity, HumanoidArm.RIGHT);
         } else if (model.leftArmPose == trumpet) {
             TrumpetArmPose.apply(model, entity, HumanoidArm.LEFT);
+        }
+        HumanoidModel.ArmPose trombone = TromboneArmPose.get();
+        if (model.rightArmPose == trombone) {
+            TromboneArmPose.apply(model, entity, HumanoidArm.RIGHT);
+        } else if (model.leftArmPose == trombone) {
+            TromboneArmPose.apply(model, entity, HumanoidArm.LEFT);
         }
     }
 }

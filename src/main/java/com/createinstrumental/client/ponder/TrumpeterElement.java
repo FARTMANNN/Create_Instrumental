@@ -1,8 +1,9 @@
 package com.createinstrumental.client.ponder;
 
+import com.createinstrumental.client.TromboneArmPose;
+import com.createinstrumental.client.TromboneRenderer;
 import com.createinstrumental.client.TrumpetArmPose;
 import com.createinstrumental.client.TrumpetRenderer;
-import com.createinstrumental.music.TrumpetPitch;
 import com.createinstrumental.registry.ModItems;
 import com.createinstrumental.registry.ModParticles;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -36,7 +37,8 @@ public class TrumpeterElement extends AnimatedSceneElementBase {
     private final Vec3 feet;
     private final float yaw;
     private final TrumpetPerformance performance;
-    private final ItemStack trumpet = new ItemStack(ModItems.TRUMPET.get());
+    private final ItemStack trumpet;
+    private final boolean trombone;
     private PlayerModel<LivingEntity> model;
     private PlayerSkin skin;
 
@@ -44,19 +46,23 @@ public class TrumpeterElement extends AnimatedSceneElementBase {
         this.feet = feet;
         this.yaw = yaw;
         this.performance = performance;
+        this.trombone = performance instanceof TrombonePerformance;
+        this.trumpet = new ItemStack(trombone ? ModItems.TROMBONE.get() : ModItems.TRUMPET.get());
     }
 
     @Override
     public void tick(PonderScene scene) {
         performance.tick();
         PonderTrumpetVoice.tick(this, performance.blowing,
-                TrumpetPitch.toConcert(performance.writtenPitch()), performance.dynamic);
+                performance.concertPitch(), performance.dynamic);
         if (!performance.blowing) {
             return;
         }
         PonderLevel level = scene.getWorld();
         Vec3 forward = forward();
-        Vec3 bell = feet.add(0, 1.62 - 0.15, 0).add(forward.scale(1.3));
+        Vec3 bell = trombone
+                ? feet.add(0, 1.62 - 0.2, 0).add(forward.scale(1.5)).add(new Vec3(forward.z, 0, -forward.x).scale(0.22))
+                : feet.add(0, 1.62 - 0.15, 0).add(forward.scale(1.3));
         float loud = 0.6F + performance.dynamic * 0.12F;
         if (performance.ticks % 3 == 0) {
             level.addParticle(ModParticles.SOUND_RING.get(), bell.x, bell.y, bell.z,
@@ -119,7 +125,12 @@ public class TrumpeterElement extends AnimatedSceneElementBase {
         model.leftArm.x = 5F;
         model.leftArm.y = 2F;
         model.leftArm.z = 0F;
-        TrumpetArmPose.apply(model, null, HumanoidArm.RIGHT);
+        float slideOffset = trombone ? (float) (((TrombonePerformance) performance).slide(partialTicks) - 1) : 0F;
+        if (trombone) {
+            TromboneArmPose.apply(model, HumanoidArm.RIGHT, slideOffset);
+        } else {
+            TrumpetArmPose.apply(model, null, HumanoidArm.RIGHT);
+        }
         model.hat.copyFrom(model.head);
         model.jacket.copyFrom(model.body);
         model.rightSleeve.copyFrom(model.rightArm);
@@ -145,11 +156,13 @@ public class TrumpeterElement extends AnimatedSceneElementBase {
         float[] valves = {performance.valve(0, partialTicks), performance.valve(1, partialTicks),
                 performance.valve(2, partialTicks)};
         TrumpetRenderer.valveOverride = valves;
+        TromboneRenderer.slideOverride = slideOffset;
         try {
             IClientItemExtensions.of(trumpet).getCustomRenderer().renderByItem(trumpet,
                     ItemDisplayContext.THIRD_PERSON_RIGHT_HAND, ps, own, light, OverlayTexture.NO_OVERLAY);
         } finally {
             TrumpetRenderer.valveOverride = null;
+            TromboneRenderer.slideOverride = null;
         }
         ps.popPose();
         ps.popPose();

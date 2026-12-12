@@ -1,6 +1,7 @@
 package com.createinstrumental.client.ponder;
 
 import com.createinstrumental.client.PlayingMode;
+import com.createinstrumental.music.TrombonePitch;
 import com.createinstrumental.music.TrumpetPitch;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.createmod.ponder.foundation.PonderScene;
@@ -86,7 +87,8 @@ public class PlayingHudElement extends AnimatedOverlayElementBase {
         for (int p = TrumpetPitch.LOWEST_PARTIAL; p <= TrumpetPitch.HIGHEST_PARTIAL; p++) {
             int y = barTop + (int) Math.round((1 - TrumpetPitch.meterPosition(p)) * barH);
             g.fill(barX - 2, y, barX + 10, y + 1, RIM_LIGHT);
-            String name = TrumpetPitch.noteName(TrumpetPitch.openNote(p) - perf.lowering());
+            int open = perf instanceof TrombonePerformance ? TrombonePitch.openNote(p) : TrumpetPitch.openNote(p);
+            String name = TrumpetPitch.noteName(open - perf.lowering());
             g.drawString(font, name, barX - 4 - font.width(name), y - 4, p == current ? TEXT_LIT : DIM, false);
         }
         int cy = barTop + (int) Math.round((1 - perf.meter) * barH);
@@ -105,8 +107,35 @@ public class PlayingHudElement extends AnimatedOverlayElementBase {
         arrow(g, mx + 26, my + 6, true, moving && perf.meterDirection > 0);
         arrow(g, mx + 26, my + 16, false, moving && perf.meterDirection < 0);
 
-        // ---- valve keys + sneak ----
         int ky = y0 + h - 44;
+        if (perf instanceof TrombonePerformance tb) {
+            // ---- mouse left/right + the slide ----
+            boolean sliding = tb.slideMovedAgo < 12;
+            sideArrow(g, mx + 2, my + 32, true, sliding && tb.slideDirection < 0);
+            sideArrow(g, mx + 16, my + 32, false, sliding && tb.slideDirection > 0);
+            int rx0 = x0 + 10;
+            int rx1 = x0 + 64;
+            g.fill(rx0 - 1, ky + 4, rx1 + 1, ky + 9, RIM);
+            g.fill(rx0, ky + 5, rx1, ky + 8, BAR);
+            double pos = tb.slide(partialTicks);
+            int near = (int) Math.round(pos);
+            for (int p = 1; p <= TrombonePitch.POSITIONS; p++) {
+                int px = rx0 + (rx1 - rx0) * (p - 1) / (TrombonePitch.POSITIONS - 1);
+                g.fill(px, ky + 2, px + 1, ky + 11, p == near ? TEXT_LIT : RIM_LIGHT);
+            }
+            int cx = rx0 + (int) Math.round((rx1 - rx0) * (pos - 1) / (TrombonePitch.POSITIONS - 1));
+            g.fill(rx0, ky + 5, cx, ky + 8, BAND);
+            g.fill(cx - 2, ky, cx + 3, ky + 13, CURSOR);
+            String lab = perf.bending ? "glide" : "slide pos " + near;
+            g.drawString(font, lab, rx0, ky + 17, DIM, false);
+            key(g, font, x0 + 10, ky + 30, 51, "Sneak", perf.bending);
+            g.pose().popPose();
+            g.flush();
+            RenderSystem.enableDepthTest();
+            return;
+        }
+
+        // ---- valve keys + sneak ----
         String[] labels = {"J", "K", "L"};
         for (int i = 0; i < 3; i++) {
             int kx = x0 + 10 + i * 18;
@@ -133,6 +162,14 @@ public class PlayingHudElement extends AnimatedOverlayElementBase {
         for (int row = 0; row < 4; row++) {
             int yy = up ? y + row : y + 3 - row;
             g.fill(x - row, yy, x + row + 1, yy + 1, c);
+        }
+    }
+
+    private static void sideArrow(GuiGraphics g, int x, int y, boolean left, boolean lit) {
+        int c = lit ? LIT : DIM;
+        for (int col = 0; col < 4; col++) {
+            int xx = left ? x + col : x + 3 - col;
+            g.fill(xx, y - col, xx + 1, y + col + 1, c);
         }
     }
 

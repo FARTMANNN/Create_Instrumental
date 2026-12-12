@@ -1,0 +1,28 @@
+{
+  "type": "create:mechanical_crafting",
+  "accept_mirrored": false,
+  "category": "misc",
+  "key": {
+    "T": {
+      "item": "create_instrumental:brass_tubing"
+    },
+    "B": {
+      "item": "create_instrumental:trombone_bell"
+    },
+    "S": {
+      "item": "create_instrumental:trombone_slide"
+    },
+    "M": {
+      "item": "create_instrumental:trumpet_mouthpiece"
+    }
+  },
+  "pattern": [
+    "  B  ",
+    "MTTSS"
+  ],
+  "result": {
+    "id": "create_instrumental:unpolished_trombone",
+    "count": 1
+  },
+  "show_notification": true
+}
