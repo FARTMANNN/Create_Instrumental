@@ -1,6 +1,5 @@
 package com.createinstrumental.client.ponder;
 
-import com.createinstrumental.CreateInstrumental;
 import com.createinstrumental.client.TrumpetArmPose;
 import com.createinstrumental.client.TrumpetRenderer;
 import com.createinstrumental.registry.ModItems;
@@ -27,8 +26,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.client.resources.model.BakedModel;
 import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
-import org.joml.Matrix4f;
-import org.joml.Vector3f;
 
 /**
  * A player figure, wearing the viewer's own skin, holding the trumpet in Jack's pose.
@@ -73,23 +70,6 @@ public class TrumpeterElement extends AnimatedSceneElementBase {
         return new Vec3(-Mth.sin(r), 0, Mth.cos(r));
     }
 
-    private static boolean loggedMouthpiece;
-
-    /**
-     * Debug aid: logs where the mouthpiece ends up, in player-model pixels (y down, -z forward,
-     * head pivot at 0,0,0; the lips are near 0,-2,-4). Expected about -0.7, -0.9, -4.7.
-     */
-    private static void logMouthpieceOnce(Matrix4f entityFrame, Matrix4f itemFrame) {
-        if (loggedMouthpiece) {
-            return;
-        }
-        loggedMouthpiece = true;
-        Vector3f p = new Matrix4f(entityFrame).invert().mul(itemFrame)
-                .transformPosition(new Vector3f(8F / 16F, 10F / 16F, 13.5F / 16F)).mul(16F);
-        CreateInstrumental.LOGGER.info("[Ponder] trumpet mouthpiece in player-model px: {}, {}, {} (expect ~-0.7, -0.9, -4.7)",
-                p.x, p.y, p.z);
-    }
-
     private void ensureModel() {
         if (model != null) {
             return;
@@ -120,7 +100,11 @@ public class TrumpeterElement extends AnimatedSceneElementBase {
         ps.scale(0.9375F, 0.9375F, 0.9375F); // PlayerRenderer's own scale
         ps.translate(0F, -1.501F, 0F);
 
-        // reset to standing, then apply the trumpet pose
+        // reset to a standing adult (EntityModel.young defaults to true, which drew a baby
+        // player: big head, half-size body, so the trumpet floated above it), then the pose
+        model.young = false;
+        model.crouching = false;
+        model.riding = false;
         model.head.xRot = 0F;
         model.head.yRot = 0F;
         model.body.xRot = 0F;
@@ -147,7 +131,6 @@ public class TrumpeterElement extends AnimatedSceneElementBase {
         // The trumpet in the right hand: the held-item layer's transform, then the item's
         // thirdperson_righthand display transform, then the BEWLR, all applied here directly
         // (no ItemRenderer) so nothing in between can move it.
-        Matrix4f entityFrame = new Matrix4f(ps.last().pose());
         ps.pushPose();
         model.translateToHand(HumanoidArm.RIGHT, ps); // includes the slim-arm offset
         ps.mulPose(Axis.XP.rotationDegrees(-90F));
@@ -156,7 +139,6 @@ public class TrumpeterElement extends AnimatedSceneElementBase {
         BakedModel baked = mc.getItemRenderer().getModel(trumpet, level, null, 0);
         baked.getTransforms().getTransform(ItemDisplayContext.THIRD_PERSON_RIGHT_HAND).apply(false, ps);
         ps.translate(-0.5F, -0.5F, -0.5F);
-        logMouthpieceOnce(entityFrame, ps.last().pose());
         float[] valves = {performance.valve(0, partialTicks), performance.valve(1, partialTicks),
                 performance.valve(2, partialTicks)};
         TrumpetRenderer.valveOverride = valves;
