@@ -107,6 +107,11 @@ public class TrumpeterElement extends AnimatedSceneElementBase {
         Minecraft mc = Minecraft.getInstance();
         PoseStack ps = graphics.pose();
         int light = lightCoordsFromFade(fade);
+        // Draw the player and the trumpet into the GUI's own buffer and flush it at the end,
+        // so both are drawn together under the same render state. Ponder's scene buffer is
+        // drawn later, and the trumpet and the body ended up apart when they went through it.
+        graphics.flush();
+        MultiBufferSource.BufferSource own = graphics.bufferSource();
 
         ps.pushPose();
         ps.translate(feet.x, feet.y, feet.z);
@@ -136,7 +141,7 @@ public class TrumpeterElement extends AnimatedSceneElementBase {
         model.leftPants.copyFrom(model.leftLeg);
 
         int alpha = Math.round(Mth.clamp(fade, 0F, 1F) * 255F);
-        model.renderToBuffer(ps, buffer.getBuffer(model.renderType(skin.texture())), light,
+        model.renderToBuffer(ps, own.getBuffer(model.renderType(skin.texture())), light,
                 OverlayTexture.NO_OVERLAY, (alpha << 24) | 0xFFFFFF);
 
         // The trumpet in the right hand: the held-item layer's transform, then the item's
@@ -157,11 +162,12 @@ public class TrumpeterElement extends AnimatedSceneElementBase {
         TrumpetRenderer.valveOverride = valves;
         try {
             IClientItemExtensions.of(trumpet).getCustomRenderer().renderByItem(trumpet,
-                    ItemDisplayContext.THIRD_PERSON_RIGHT_HAND, ps, buffer, light, OverlayTexture.NO_OVERLAY);
+                    ItemDisplayContext.THIRD_PERSON_RIGHT_HAND, ps, own, light, OverlayTexture.NO_OVERLAY);
         } finally {
             TrumpetRenderer.valveOverride = null;
         }
         ps.popPose();
         ps.popPose();
+        graphics.flush();
     }
 }
