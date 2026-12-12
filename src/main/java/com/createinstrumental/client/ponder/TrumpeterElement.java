@@ -163,6 +163,5 @@ public class TrumpeterElement extends AnimatedSceneElementBase {
         }
         ps.popPose();
         ps.popPose();
-        ps.popPose();
     }
 }
