@@ -1,37 +1,147 @@
 package com.createinstrumental.client.ponder;
 
-import com.createinstrumental.client.ClientSetup;
-import com.createinstrumental.client.MeterHud;
+import com.createinstrumental.client.PlayingMode;
+import com.createinstrumental.music.TrumpetPitch;
+import com.mojang.blaze3d.systems.RenderSystem;
 import net.createmod.ponder.foundation.PonderScene;
 import net.createmod.ponder.foundation.element.AnimatedOverlayElementBase;
 import net.createmod.ponder.foundation.ui.PonderUI;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.network.chat.Component;
 
-/** The real Playing Mode panel, drawn on the Ponder screen and driven by the scene's script. */
+/**
+ * Ponder-only panel: shows what the player is *doing* rather than copying the game HUD.
+ * A compact harmonic meter and note readout, plus the inputs lighting up as they're
+ * used: the mouse (left button, up/down, scroll), the three valve keys and Sneak.
+ */
 public class PlayingHudElement extends AnimatedOverlayElementBase {
-    private final TrumpetPerformance performance;
+    private static final int PANEL = 0xE01E120C;
+    private static final int RIM = 0xFF995A3D;
+    private static final int RIM_LIGHT = 0xFFD7AA5E;
+    private static final int DIM = 0xFF5A3A28;
+    private static final int KEY = 0xFF3A2418;
+    private static final int LIT = 0xFFFBCC68;
+    private static final int TEXT = 0xFFD7AA5E;
+    private static final int TEXT_LIT = 0xFFFFF9C7;
+    private static final int BAR = 0xFF602F24;
+    private static final int BAND = 0xFF9E6947;
+    private static final int CURSOR = 0xFFFFEB94;
+
+    private final TrumpetPerformance perf;
 
     public PlayingHudElement(TrumpetPerformance performance) {
-        this.performance = performance;
+        this.perf = performance;
     }
 
     @Override
-    public void render(PonderScene scene, PonderUI screen, GuiGraphics graphics, float partialTicks, float fade) {
-        if (fade < 0.05F) {
+    public void render(PonderScene scene, PonderUI screen, GuiGraphics g, float partialTicks, float fade) {
+        if (fade < 0.5F) {
             return;
         }
-        float[] valves = new float[3];
-        Component[] keys = new Component[3];
-        for (int i = 0; i < 3; i++) {
-            valves[i] = performance.valve(i, partialTicks);
-            keys[i] = ClientSetup.VALVE_KEYS[i].getTranslatedKeyMessage();
+        Font font = Minecraft.getInstance().font;
+        int w = 112;
+        int h = 132;
+        int x0 = screen.width - w - 14;
+        int y0 = screen.height / 2 - h / 2 - 10;
+
+        g.flush();
+        RenderSystem.disableDepthTest();
+        g.pose().pushPose();
+        g.pose().translate(0, 0, 600);
+
+        frame(g, x0, y0, x0 + w, y0 + h);
+
+        // ---- note readout ----
+        double written = perf.writtenPitch();
+        int nearest = (int) Math.round(written);
+        int cents = (int) Math.round((written - nearest) * 100);
+        String note = TrumpetPitch.noteName(nearest);
+        g.pose().pushPose();
+        g.pose().translate(x0 + 30, y0 + 8, 0);
+        g.pose().scale(2F, 2F, 1F);
+        g.drawString(font, note, -font.width(note) / 2, 0, perf.blowing ? TEXT_LIT : TEXT, false);
+        g.pose().popPose();
+        String sub = perf.bending ? "bend " + (cents > 0 ? "+" : "") + cents + "c"
+                : PlayingMode.DYNAMIC_NAMES[perf.dynamic];
+        g.drawString(font, sub, x0 + 30 - font.width(sub) / 2, y0 + 28, TEXT, false);
+
+        // ---- compact meter ----
+        int barX = x0 + w - 18;
+        int barTop = y0 + 8;
+        int barH = h - 16;
+        int barBottom = barTop + barH;
+        g.fill(barX - 1, barTop - 1, barX + 9, barBottom + 1, RIM);
+        g.fill(barX, barTop, barX + 8, barBottom, BAR);
+        int current = TrumpetPitch.nearestPartial(perf.meter);
+        double band = (double) barH / TrumpetPitch.PARTIAL_COUNT;
+        int bi = current - TrumpetPitch.LOWEST_PARTIAL;
+        g.fill(barX, barBottom - (int) Math.round((bi + 1) * band), barX + 8,
+                barBottom - (int) Math.round(bi * band), BAND);
+        for (int p = TrumpetPitch.LOWEST_PARTIAL; p <= TrumpetPitch.HIGHEST_PARTIAL; p++) {
+            int y = barTop + (int) Math.round((1 - TrumpetPitch.meterPosition(p)) * barH);
+            g.fill(barX - 2, y, barX + 10, y + 1, RIM_LIGHT);
+            String name = TrumpetPitch.noteName(TrumpetPitch.openNote(p) - perf.lowering());
+            g.drawString(font, name, barX - 4 - font.width(name), y - 4, p == current ? TEXT_LIT : DIM, false);
         }
-        var state = new MeterHud.State(performance.meter, performance.writtenPitch(), performance.blowing,
-                performance.bending, performance.dynamic, valves, keys);
-        graphics.pose().pushPose();
-        graphics.pose().translate(0, 0, 400);
-        MeterHud.draw(graphics, screen.width - 24, screen.height / 2 - 10, state, fade);
-        graphics.pose().popPose();
+        int cy = barTop + (int) Math.round((1 - perf.meter) * barH);
+        g.fill(barX - 4, cy - 1, barX + 12, cy + 1, CURSOR);
+
+        // ---- mouse ----
+        int mx = x0 + 10;
+        int my = y0 + 44;
+        g.fill(mx, my, mx + 18, my + 26, RIM);
+        g.fill(mx + 1, my + 1, mx + 17, my + 25, KEY);
+        g.fill(mx + 1, my + 1, mx + 8, my + 10, perf.blowing ? LIT : DIM);   // left button
+        g.fill(mx + 10, my + 1, mx + 17, my + 10, DIM);                       // right button
+        boolean wheel = perf.scrolledAgo < 10;
+        g.fill(mx + 8, my + 2, mx + 10, my + 8, wheel ? LIT : RIM_LIGHT);     // wheel
+        boolean moving = perf.meterMovedAgo < 10;
+        arrow(g, mx + 26, my + 6, true, moving && perf.meterDirection > 0);
+        arrow(g, mx + 26, my + 16, false, moving && perf.meterDirection < 0);
+        if (wheel) {
+            g.drawString(font, perf.scrollDirection > 0 ? "louder" : "softer", mx + 34, my + 9, TEXT_LIT, false);
+        } else {
+            g.drawString(font, perf.blowing ? "blow" : "", mx + 34, my + 9, TEXT_LIT, false);
+        }
+
+        // ---- valve keys + sneak ----
+        int ky = y0 + h - 44;
+        String[] labels = {"J", "K", "L"};
+        for (int i = 0; i < 3; i++) {
+            int kx = x0 + 10 + i * 18;
+            float press = perf.valve(i, partialTicks);
+            key(g, font, kx, ky + Math.round(press * 2), 15, labels[i], press > 0.5F);
+            String v = String.valueOf(i + 1);
+            g.drawString(font, v, kx + 8 - font.width(v) / 2, ky + 19, DIM, false);
+        }
+        key(g, font, x0 + 10, ky + 30, 51, "Sneak", perf.bending);
+
+        g.pose().popPose();
+        g.flush();
+        RenderSystem.enableDepthTest();
+    }
+
+    private static void key(GuiGraphics g, Font font, int x, int y, int width, String label, boolean lit) {
+        g.fill(x, y, x + width, y + 14, RIM);
+        g.fill(x + 1, y + 1, x + width - 1, y + 13, lit ? LIT : KEY);
+        g.drawString(font, label, x + (width - font.width(label)) / 2, y + 3, lit ? 0xFF3A2418 : TEXT, false);
+    }
+
+    private static void arrow(GuiGraphics g, int x, int y, boolean up, boolean lit) {
+        int c = lit ? LIT : DIM;
+        for (int row = 0; row < 4; row++) {
+            int yy = up ? y + row : y + 3 - row;
+            g.fill(x - row, yy, x + row + 1, yy + 1, c);
+        }
+    }
+
+    private static void frame(GuiGraphics g, int x0, int y0, int x1, int y1) {
+        g.fill(x0 + 1, y0, x1 - 1, y1, PANEL);
+        g.fill(x0, y0 + 1, x1, y1 - 1, PANEL);
+        g.fill(x0 + 1, y0, x1 - 1, y0 + 1, RIM_LIGHT);
+        g.fill(x0 + 1, y1 - 1, x1 - 1, y1, RIM);
+        g.fill(x0, y0 + 1, x0 + 1, y1 - 1, RIM);
+        g.fill(x1 - 1, y0 + 1, x1, y1 - 1, RIM);
     }
 }

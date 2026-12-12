@@ -17,7 +17,9 @@ public final class TrumpetScenes {
      */
     public static void playing(SceneBuilder scene, SceneBuildingUtil util) {
         scene.title("trumpet_playing", "Playing the Trumpet");
-        scene.configureBasePlate(0, 0, 5);
+        // Use the middle 3x3 of the plate and zoom in, so the player fills the view.
+        scene.configureBasePlate(1, 1, 3);
+        scene.scaleSceneView(1.6F);
         scene.showBasePlate();
         scene.idle(10);
 
@@ -25,9 +27,13 @@ public final class TrumpetScenes {
         TrumpetPerformance[] perf = new TrumpetPerformance[1];
         PlayingHudElement[] hud = new PlayingHudElement[1];
         Vec3 feet = new Vec3(2.5, 1, 2.5);
+        // 180 would face the default Ponder camera head-on; 145 turns them a little so the
+        // trumpet and valves are seen from the side instead of end-on.
+        float yaw = 145F;
+        Vec3 forward = new Vec3(-Math.sin(Math.toRadians(yaw)), 0, Math.cos(Math.toRadians(yaw)));
         scene.addInstruction(ps -> {
             perf[0] = new TrumpetPerformance();
-            TrumpeterElement player = new TrumpeterElement(feet, 0F, perf[0]);
+            TrumpeterElement player = new TrumpeterElement(feet, yaw, perf[0]);
             player.setVisible(true);
             player.forceApplyFade(1F);
             ps.addElement(player);
@@ -37,7 +43,7 @@ public final class TrumpetScenes {
         });
         Consumer<Consumer<TrumpetPerformance>> act = change -> scene.addInstruction(ps -> change.accept(perf[0]));
         Vec3 head = feet.add(0, 2, 0);
-        Vec3 bell = feet.add(0, 1.5, 1.3);
+        Vec3 bell = feet.add(0, 1.5, 0).add(forward.scale(1.3));
         ItemStack trumpet = new ItemStack(ModItems.TRUMPET.get());
         scene.idle(15);
 

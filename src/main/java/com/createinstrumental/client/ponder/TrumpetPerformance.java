@@ -17,9 +17,28 @@ public class TrumpetPerformance {
     public boolean bending;
     public int dynamic = 3;
     public int ticks;
+    /** Ticks since the meter target or dynamic last changed, for the input panel's arrows. */
+    public int meterMovedAgo = 100;
+    public int meterDirection;
+    public int scrolledAgo = 100;
+    public int scrollDirection;
+    private double lastMeterTarget = meterTarget;
+    private int lastDynamic = dynamic;
 
     public void tick() {
         ticks++;
+        meterMovedAgo++;
+        scrolledAgo++;
+        if (meterTarget != lastMeterTarget) {
+            meterDirection = meterTarget > lastMeterTarget ? 1 : -1;
+            meterMovedAgo = 0;
+            lastMeterTarget = meterTarget;
+        }
+        if (dynamic != lastDynamic) {
+            scrollDirection = dynamic > lastDynamic ? 1 : -1;
+            scrolledAgo = 0;
+            lastDynamic = dynamic;
+        }
         meter += (meterTarget - meter) * (bending ? 0.08 : 0.3);
         for (int i = 0; i < 3; i++) {
             valvesPrevious[i] = valves[i];
