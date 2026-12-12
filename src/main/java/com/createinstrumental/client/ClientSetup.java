@@ -60,8 +60,6 @@ public final class ClientSetup {
     @SubscribeEvent
     public static void registerModels(ModelEvent.RegisterAdditional event) {
         event.register(TrumpetRenderer.BODY);
-        event.register(TromboneRenderer.BODY);
-        event.register(TromboneRenderer.SLIDE);
         for (var valve : TrumpetRenderer.VALVES) {
             event.register(valve);
         }
@@ -87,24 +85,6 @@ public final class ClientSetup {
                 return renderer;
             }
         }, ModItems.TRUMPET.get());
-        event.registerItem(new IClientItemExtensions() {
-            private TromboneRenderer renderer;
-
-            @Override
-            public net.minecraft.client.model.HumanoidModel.ArmPose getArmPose(
-                    net.minecraft.world.entity.LivingEntity entity, net.minecraft.world.InteractionHand hand,
-                    net.minecraft.world.item.ItemStack stack) {
-                return hand == net.minecraft.world.InteractionHand.MAIN_HAND ? TromboneArmPose.get() : null;
-            }
-
-            @Override
-            public BlockEntityWithoutLevelRenderer getCustomRenderer() {
-                if (renderer == null) {
-                    renderer = new TromboneRenderer();
-                }
-                return renderer;
-            }
-        }, ModItems.TROMBONE.get());
     }
 
     private ClientSetup() {}

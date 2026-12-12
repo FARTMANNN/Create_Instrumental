@@ -3,8 +3,7 @@ package com.createinstrumental.client;
 import com.createinstrumental.CreateInstrumental;
 import com.createinstrumental.client.sound.TrumpetVoice;
 import com.createinstrumental.item.InstrumentItem;
-import com.createinstrumental.music.Instrument;
-import com.createinstrumental.music.TrombonePitch;
+import com.createinstrumental.item.TrumpetItem;
 import com.createinstrumental.music.TrumpetPitch;
 import net.minecraft.client.Minecraft;
 import net.minecraft.util.RandomSource;
@@ -37,26 +36,20 @@ public final class HeldInstrumentEvents {
         }
         event.setCanceled(true);
         event.setSwingHand(false);
-        Instrument instrument = ((InstrumentItem) mc.player.getMainHandItem().getItem()).instrument();
-        SoundParticles.puff(mc.player, instrument);
-        startToot(mc, instrument);
+        SoundParticles.puff(mc.player);
+        if (mc.player.getMainHandItem().getItem() instanceof TrumpetItem) {
+            startToot(mc);
+        }
     }
 
-    /**
-     * A random note a player could really play: harmonics 2-6 with a random valve combination
-     * (trumpet) or slide position (trombone).
-     */
-    private static void startToot(Minecraft mc, Instrument instrument) {
+    /** A random note a player could really play: open harmonics 2-6 with a random valve combination. */
+    private static void startToot(Minecraft mc) {
         if (toot != null) {
             toot.release();
         }
         int partial = TrumpetPitch.LOWEST_PARTIAL + RANDOM.nextInt(5);
-        if (instrument == Instrument.TROMBONE) {
-            tootPitch = TrombonePitch.openNote(partial) - RANDOM.nextInt(TrombonePitch.POSITIONS);
-        } else {
-            int lowering = TrumpetPitch.valveLowering(RANDOM.nextBoolean(), RANDOM.nextBoolean(), RANDOM.nextInt(4) == 0);
-            tootPitch = TrumpetPitch.toConcert(TrumpetPitch.openNote(partial) - lowering);
-        }
+        int lowering = TrumpetPitch.valveLowering(RANDOM.nextBoolean(), RANDOM.nextBoolean(), RANDOM.nextInt(4) == 0);
+        tootPitch = TrumpetPitch.toConcert(TrumpetPitch.openNote(partial) - lowering);
         toot = new TrumpetVoice(mc.player);
         toot.setVolume(0.7F);
         tootTicksLeft = TOOT_TICKS;

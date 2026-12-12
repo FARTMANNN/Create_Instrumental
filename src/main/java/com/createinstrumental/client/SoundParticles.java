@@ -1,6 +1,5 @@
 package com.createinstrumental.client;
 
-import com.createinstrumental.music.Instrument;
 import com.createinstrumental.registry.ModParticles;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.util.Mth;
@@ -14,9 +13,9 @@ import net.minecraft.world.phys.Vec3;
 public final class SoundParticles {
     private static int tick;
 
-    public static void tick(Player player, double writtenPitch, Instrument instrument) {
+    public static void tick(Player player, double writtenPitch) {
         tick++;
-        Vec3 bell = bellPosition(player, instrument);
+        Vec3 bell = bellPosition(player);
         Vec3 forward = Vec3.directionFromRotation(0F, player.yBodyRot);
         if (tick % 3 == 0) {
             double spread = 0.02;
@@ -33,8 +32,8 @@ public final class SoundParticles {
     }
 
     /** A short puff from the bell, for a left click outside Playing Mode. */
-    public static void puff(Player player, Instrument instrument) {
-        Vec3 bell = bellPosition(player, instrument);
+    public static void puff(Player player) {
+        Vec3 bell = bellPosition(player);
         Vec3 forward = Vec3.directionFromRotation(0F, player.yBodyRot);
         for (int i = 0; i < 3; i++) {
             double speed = 0.1 + i * 0.05;
@@ -43,20 +42,11 @@ public final class SoundParticles {
         }
     }
 
-    /**
-     * Roughly where the bell sits: the trumpet's in front of the face, a little low and right;
-     * the trombone's further out, to the player's left, about level with the chin.
-     */
-    public static Vec3 bellPosition(Player player, Instrument instrument) {
+    /** Roughly where the bell sits in Jack's pose: in front of the face, a little low and right. */
+    public static Vec3 bellPosition(Player player) {
         float yaw = player.yBodyRot * Mth.DEG_TO_RAD;
         Vec3 forward = new Vec3(-Mth.sin(yaw), 0, Mth.cos(yaw));
         Vec3 right = new Vec3(-forward.z, 0, forward.x);
-        if (instrument == Instrument.TROMBONE) {
-            return player.position()
-                    .add(0, player.getEyeHeight() - 0.2, 0)
-                    .add(forward.scale(1.5))
-                    .add(right.scale(-0.22));
-        }
         return player.position()
                 .add(0, player.getEyeHeight() - 0.15, 0)
                 .add(forward.scale(1.3))

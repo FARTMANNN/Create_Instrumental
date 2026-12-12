@@ -1,7 +1,5 @@
 package com.createinstrumental.client;
 
-import com.createinstrumental.music.Instrument;
-import com.createinstrumental.music.TrombonePitch;
 import com.createinstrumental.music.TrumpetPitch;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
@@ -15,8 +13,7 @@ import net.minecraft.network.chat.Component;
  * <ul>
  *   <li>note readout: the note you're on, tuning or bend in cents, and the dynamic (pp..ff)</li>
  *   <li>harmonic meter: a tick and note name per partial, the cursor's band highlighted</li>
- *   <li>trumpet: valve buttons 1 2 3 with their keys, pressed down while held</li>
- *   <li>trombone: the slide, with its seven positions</li>
+ *   <li>valve buttons 1 2 3 with their keys, pressed down while held</li>
  * </ul>
  * {@link #draw} is shared with the Ponder scene, which feeds it a scripted {@link State}.
  */
@@ -41,7 +38,7 @@ public final class MeterHud implements LayeredDraw.Layer {
 
     /** Everything the HUD shows. */
     public record State(double meter, double writtenPitch, boolean blowing, boolean bending, int dynamic,
-                        float[] valves, Component[] keys, Instrument instrument, double slidePosition) {}
+                        float[] valves, Component[] keys) {}
 
     @Override
     public void render(GuiGraphics g, DeltaTracker delta) {
@@ -56,8 +53,7 @@ public final class MeterHud implements LayeredDraw.Layer {
             keys[i] = ClientSetup.VALVE_KEYS[i].getTranslatedKeyMessage();
         }
         State state = new State(PlayingMode.meter(), PlayingMode.writtenPitch(), PlayingMode.isBlowing(),
-                PlayingMode.isBending(), PlayingMode.dynamic(), valves, keys, PlayingMode.instrument(),
-                PlayingMode.slidePosition());
+                PlayingMode.isBending(), PlayingMode.dynamic(), valves, keys);
         draw(g, g.guiWidth() - 8, g.guiHeight() / 2, state, 1F);
     }
 
@@ -95,9 +91,7 @@ public final class MeterHud implements LayeredDraw.Layer {
         g.fill(barX - 1, barTop - 1, barX + BAR_W + 1, barBottom + 1, a(RIM, alpha));
         g.fill(barX, barTop, barX + BAR_W, barBottom, a(BAR, alpha));
         int current = TrumpetPitch.nearestPartial(s.meter());
-        boolean trombone = s.instrument() == Instrument.TROMBONE;
-        int lowering = trombone ? (int) Math.round(s.slidePosition() - 1)
-                : TrumpetPitch.valveLowering(s.valves()[0] > 0.5F, s.valves()[1] > 0.5F, s.valves()[2] > 0.5F);
+        int lowering = TrumpetPitch.valveLowering(s.valves()[0] > 0.5F, s.valves()[1] > 0.5F, s.valves()[2] > 0.5F);
         double band = (double) BAR_H / TrumpetPitch.PARTIAL_COUNT;
         int bandIndex = current - TrumpetPitch.LOWEST_PARTIAL;
         g.fill(barX, barBottom - (int) Math.round((bandIndex + 1) * band),
@@ -105,18 +99,12 @@ public final class MeterHud implements LayeredDraw.Layer {
         for (int partial = TrumpetPitch.LOWEST_PARTIAL; partial <= TrumpetPitch.HIGHEST_PARTIAL; partial++) {
             int y = toY(TrumpetPitch.meterPosition(partial), barTop);
             g.fill(barX - 3, y, barX + BAR_W + 3, y + 1, a(TICK, alpha));
-            int open = trombone ? TrombonePitch.openNote(partial) : TrumpetPitch.openNote(partial);
-            String name = TrumpetPitch.noteName(open - lowering);
+            String name = TrumpetPitch.noteName(TrumpetPitch.openNote(partial) - lowering);
             g.drawString(font, name, barX - 6 - font.width(name), y - 4,
                     a(partial == current ? LABEL_ACTIVE : LABEL, alpha), false);
         }
         int cursorY = toY(s.meter(), barTop);
         g.fill(barX - 5, cursorY - 1, barX + BAR_W + 5, cursorY + 1, a(CURSOR, alpha));
-
-        if (trombone) {
-            drawSlide(g, font, left, barBottom + 8, s.slidePosition(), s.bending(), alpha);
-            return;
-        }
 
         // ---- valves ----
         int valveY = barBottom + 8;
@@ -132,25 +120,6 @@ public final class MeterHud implements LayeredDraw.Layer {
             Component key = s.keys()[i];
             g.drawString(font, key, cx - font.width(key) / 2, valveY + 15, a(LABEL, alpha), false);
         }
-    }
-
-    /** The slide: a rail with the seven positions, the slide's end marking where it is. */
-    private static void drawSlide(GuiGraphics g, Font font, int left, int y, double position, boolean gliding,
-                                  float alpha) {
-        int x0 = left + 6;
-        int x1 = left + PANEL_W - 6;
-        g.fill(x0 - 1, y + 3, x1 + 1, y + 7, a(RIM, alpha));
-        g.fill(x0, y + 4, x1, y + 6, a(BAR, alpha));
-        int nearest = (int) Math.round(position);
-        for (int p = 1; p <= TrombonePitch.POSITIONS; p++) {
-            int px = x0 + (x1 - x0) * (p - 1) / (TrombonePitch.POSITIONS - 1);
-            g.fill(px, y + 1, px + 1, y + 9, a(p == nearest ? LABEL_ACTIVE : TICK, alpha));
-        }
-        int cx = x0 + (int) Math.round((x1 - x0) * (position - 1) / (TrombonePitch.POSITIONS - 1));
-        g.fill(x0, y + 4, cx, y + 6, a(VALVE_UP, alpha));
-        g.fill(cx - 2, y, cx + 3, y + 10, a(CURSOR, alpha));
-        String label = gliding ? "glide" : "pos " + nearest;
-        g.drawString(font, label, left + (PANEL_W - font.width(label)) / 2, y + 14, a(LABEL, alpha), false);
     }
 
     private static int a(int argb, float alpha) {

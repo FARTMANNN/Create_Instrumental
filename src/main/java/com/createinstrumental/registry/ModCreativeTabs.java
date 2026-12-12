@@ -22,10 +22,6 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.TRUMPET_VALVE.get());
                         output.accept(ModItems.BRASS_TUBING.get());
                         output.accept(ModItems.TRUMPET_MOUTHPIECE.get());
-                        output.accept(ModItems.TROMBONE.get());
-                        output.accept(ModItems.UNPOLISHED_TROMBONE.get());
-                        output.accept(ModItems.TROMBONE_SLIDE.get());
-                        output.accept(ModItems.TROMBONE_BELL.get());
                     })
                     .build());
 

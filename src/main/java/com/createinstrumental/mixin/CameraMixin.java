@@ -38,6 +38,6 @@ public abstract class CameraMixin {
                 net.minecraft.util.Mth.lerp(partialTick, entity.xo, entity.getX()),
                 net.minecraft.util.Mth.lerp(partialTick, entity.yo, entity.getY()) + entity.getEyeHeight() - 0.15,
                 net.minecraft.util.Mth.lerp(partialTick, entity.zo, entity.getZ()));
-        move(-getMaxZoom(PlayingMode.cameraDistance()), 0F, 0F);
+        move(-getMaxZoom(PlayingMode.CAMERA_DISTANCE), 0F, 0F);
     }
 }

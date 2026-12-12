@@ -59,11 +59,6 @@ public class TrumpetPerformance {
         return bending ? TrumpetPitch.writtenPitch(meter, lowering()) : TrumpetPitch.snappedPitch(meter, lowering());
     }
 
-    /** Sounding pitch: the trumpet is written a tone above it. */
-    public double concertPitch() {
-        return TrumpetPitch.toConcert(writtenPitch());
-    }
-
     public void press(boolean v1, boolean v2, boolean v3) {
         valveDown[0] = v1;
         valveDown[1] = v2;
