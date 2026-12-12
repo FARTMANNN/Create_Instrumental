@@ -36,9 +36,8 @@ public class PlayingHudElement extends AnimatedOverlayElementBase {
 
     @Override
     public void render(PonderScene scene, PonderUI screen, GuiGraphics g, float partialTicks, float fade) {
-        if (fade < 0.5F) {
-            return;
-        }
+        // Visibility alone decides whether the panel shows; Ponder's fade value is not
+        // driven for custom overlays and made the panel blink on and off between frames.
         Font font = Minecraft.getInstance().font;
         int w = 112;
         int h = 132;

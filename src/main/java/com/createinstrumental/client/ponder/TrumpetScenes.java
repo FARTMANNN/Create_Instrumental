@@ -18,8 +18,9 @@ public final class TrumpetScenes {
     public static void playing(SceneBuilder scene, SceneBuildingUtil util) {
         scene.title("trumpet_playing", "Playing the Trumpet");
         // Use the middle 3x3 of the plate and zoom in, so the player fills the view.
-        scene.configureBasePlate(1, 1, 3);
-        scene.scaleSceneView(1.9F);
+        // A single block as a stage, zoomed right in, so the player fills the view.
+        scene.configureBasePlate(2, 2, 1);
+        scene.scaleSceneView(3.2F);
         scene.showBasePlate();
         scene.idle(10);
 
