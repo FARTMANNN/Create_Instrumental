@@ -19,7 +19,7 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.TRUMPET.get());
                         output.accept(ModItems.UNPOLISHED_TRUMPET.get());
                         output.accept(ModItems.TRUMPET_BELL.get());
-                        output.accept(ModItems.VALVE_SECTION.get());
+                        output.accept(ModItems.TRUMPET_VALVE.get());
                         output.accept(ModItems.BRASS_TUBING.get());
                         output.accept(ModItems.TRUMPET_MOUTHPIECE.get());
                     })

@@ -10,16 +10,16 @@
       "item": "create_instrumental:trumpet_bell"
     },
     "V": {
-      "item": "create_instrumental:valve_section"
+      "item": "create_instrumental:trumpet_valve"
     },
     "M": {
       "item": "create_instrumental:trumpet_mouthpiece"
     }
   },
   "pattern": [
-    " TT ",
-    "BTVM",
-    " TT "
+    " VVV ",
+    "BTTTM",
+    " T T "
   ],
   "result": {
     "id": "create_instrumental:unpolished_trumpet",

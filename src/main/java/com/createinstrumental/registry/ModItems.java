@@ -19,9 +19,9 @@ public final class ModItems {
     public static final DeferredItem<SequencedAssemblyItem> INCOMPLETE_TRUMPET_BELL = ITEMS.register(
             "incomplete_trumpet_bell", () -> new SequencedAssemblyItem(new Item.Properties()));
     public static final DeferredItem<Item> TRUMPET_BELL = ITEMS.registerSimpleItem("trumpet_bell");
-    public static final DeferredItem<SequencedAssemblyItem> INCOMPLETE_VALVE_SECTION = ITEMS.register(
-            "incomplete_valve_section", () -> new SequencedAssemblyItem(new Item.Properties()));
-    public static final DeferredItem<Item> VALVE_SECTION = ITEMS.registerSimpleItem("valve_section");
+    public static final DeferredItem<SequencedAssemblyItem> INCOMPLETE_TRUMPET_VALVE = ITEMS.register(
+            "incomplete_trumpet_valve", () -> new SequencedAssemblyItem(new Item.Properties()));
+    public static final DeferredItem<Item> TRUMPET_VALVE = ITEMS.registerSimpleItem("trumpet_valve");
     public static final DeferredItem<Item> UNPOLISHED_TRUMPET = ITEMS.registerSimpleItem(
             "unpolished_trumpet", new Item.Properties().stacksTo(1));
 
