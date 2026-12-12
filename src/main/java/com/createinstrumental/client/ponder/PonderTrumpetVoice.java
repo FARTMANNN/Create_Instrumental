@@ -18,7 +18,7 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 /**
  * Sound for the trumpet Ponder scene. Ponder is a pause screen, and paused games don't
  * tick sound instances, so the in-game {@code TrumpetVoice} (which re-tunes every tick)
- * would freeze. This plays plain UI-channel sounds instead, re-started whenever the
+ * would freeze. This plays plain master-channel sounds instead, re-started whenever the
  * scripted note changes, and stops itself as soon as the scene stops ticking it
  * (scene closed, switched, paused or restarted).
  */
@@ -96,7 +96,7 @@ public final class PonderTrumpetVoice {
     private static SoundInstance play(SoundEvent event, boolean looping) {
         float ratio = Mth.clamp((float) Math.pow(2.0, (pitch - sample.concertPitch()) / 12.0), 0.5F, 2.0F);
         float volume = DYNAMIC_VOLUMES[Mth.clamp(dynamic, 0, DYNAMIC_VOLUMES.length - 1)];
-        SoundInstance instance = new SimpleSoundInstance(event.getLocation(), SoundSource.UI, volume, ratio,
+        SoundInstance instance = new SimpleSoundInstance(event.getLocation(), SoundSource.MASTER, volume, ratio,
                 RandomSource.create(), looping, 0, SoundInstance.Attenuation.NONE, 0, 0, 0, true);
         Minecraft.getInstance().getSoundManager().play(instance);
         return instance;
