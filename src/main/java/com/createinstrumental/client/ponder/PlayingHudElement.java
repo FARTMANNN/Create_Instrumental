@@ -42,7 +42,8 @@ public class PlayingHudElement extends AnimatedOverlayElementBase {
         Font font = Minecraft.getInstance().font;
         int w = 112;
         int h = 132;
-        int x0 = screen.width - w - 14;
+        // Left side: Ponder's text boxes appear to the right of what they point at.
+        int x0 = 14;
         int y0 = screen.height / 2 - h / 2 - 10;
 
         g.flush();
@@ -99,11 +100,6 @@ public class PlayingHudElement extends AnimatedOverlayElementBase {
         boolean moving = perf.meterMovedAgo < 10;
         arrow(g, mx + 26, my + 6, true, moving && perf.meterDirection > 0);
         arrow(g, mx + 26, my + 16, false, moving && perf.meterDirection < 0);
-        if (wheel) {
-            g.drawString(font, perf.scrollDirection > 0 ? "louder" : "softer", mx + 34, my + 9, TEXT_LIT, false);
-        } else {
-            g.drawString(font, perf.blowing ? "blow" : "", mx + 34, my + 9, TEXT_LIT, false);
-        }
 
         // ---- valve keys + sneak ----
         int ky = y0 + h - 44;
