@@ -90,6 +90,7 @@ public class TrumpeterElement extends AnimatedSceneElementBase {
         ps.translate(feet.x, feet.y, feet.z);
         ps.mulPose(Axis.YP.rotationDegrees(180F - yaw));
         ps.scale(-1F, -1F, 1F);
+        ps.scale(0.9375F, 0.9375F, 0.9375F); // PlayerRenderer's own scale
         ps.translate(0F, -1.501F, 0F);
 
         // reset to standing, then apply the trumpet pose
@@ -118,7 +119,7 @@ public class TrumpeterElement extends AnimatedSceneElementBase {
 
         // the trumpet in the right hand, the same way the held-item layer does it
         ps.pushPose();
-        model.rightArm.translateAndRotate(ps);
+        model.translateToHand(HumanoidArm.RIGHT, ps); // includes the slim-arm offset
         ps.mulPose(Axis.XP.rotationDegrees(-90F));
         ps.mulPose(Axis.YP.rotationDegrees(180F));
         ps.translate(1F / 16F, 0.125F, -0.625F);

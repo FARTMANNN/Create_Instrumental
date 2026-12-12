@@ -17,7 +17,6 @@ public final class TrumpetScenes {
      */
     public static void playing(SceneBuilder scene, SceneBuildingUtil util) {
         scene.title("trumpet_playing", "Playing the Trumpet");
-        // Use the middle 3x3 of the plate and zoom in, so the player fills the view.
         // A single block as a stage, zoomed right in, so the player fills the view.
         scene.configureBasePlate(2, 2, 1);
         scene.scaleSceneView(3.2F);
@@ -28,9 +27,11 @@ public final class TrumpetScenes {
         TrumpetPerformance[] perf = new TrumpetPerformance[1];
         PlayingHudElement[] hud = new PlayingHudElement[1];
         Vec3 feet = new Vec3(2.5, 1, 2.5);
-        // The default Ponder camera sits at roughly yaw 145 from the player. Facing 100 puts
-        // the camera at their front-right, so the trumpet and valves are seen side-on.
-        float yaw = 100F;
+        // Ponder's default camera (SceneTransform: rotX -35, rotY 145) looks from the
+        // direction a player facing yaw 145 would face. Yaw 55 shows their right side in
+        // profile; 70 turns them 15 degrees toward the camera so the face and both hands show.
+        // The bell points to the right of the screen, valves on top.
+        float yaw = 70F;
         Vec3 forward = new Vec3(-Math.sin(Math.toRadians(yaw)), 0, Math.cos(Math.toRadians(yaw)));
         scene.addInstruction(ps -> {
             perf[0] = new TrumpetPerformance();
