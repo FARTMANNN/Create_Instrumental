@@ -48,13 +48,22 @@ public class TrumpetRenderer extends BlockEntityWithoutLevelRenderer {
         draw(mc, BODY, pose, consumer, light, overlay);
         for (int i = 0; i < 3; i++) {
             float amount = valveOverride != null ? valveOverride[i]
-                    : held ? TrumpetValves.amount(i, partialTick) : 0F;
+                    : held ? valveAmount(context, i, partialTick) : 0F;
             float down = amount * TrumpetValves.TRAVEL_PIXELS / 16F;
             pose.pushPose();
             pose.translate(0F, -down, 0F);
             draw(mc, VALVES[i], pose, consumer, light, overlay);
             pose.popPose();
         }
+    }
+
+    /** Your own valves in first person or on you; another player's from what the server relayed. */
+    private static float valveAmount(ItemDisplayContext context, int valve, float partialTick) {
+        var entity = TrumpetArmPose.lastPosed;
+        if (context.firstPerson() || entity == null || entity == Minecraft.getInstance().player) {
+            return TrumpetValves.amount(valve, partialTick);
+        }
+        return Math.max(0F, RemotePlayers.valve(entity, valve, partialTick));
     }
 
     private static void draw(Minecraft mc, ModelResourceLocation id, PoseStack pose, VertexConsumer consumer,

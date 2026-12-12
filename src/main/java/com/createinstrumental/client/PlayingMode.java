@@ -4,6 +4,8 @@ import com.createinstrumental.CreateInstrumental;
 import com.createinstrumental.client.sound.TrumpetVoice;
 import com.createinstrumental.item.InstrumentItem;
 import com.createinstrumental.music.TrumpetPitch;
+import com.createinstrumental.network.PlayingStatePayload;
+import net.neoforged.neoforge.network.PacketDistributor;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
@@ -85,6 +87,10 @@ public final class PlayingMode {
         return DYNAMIC_VOLUMES[dynamic];
     }
 
+    public static float volumeFor(int dynamic) {
+        return DYNAMIC_VOLUMES[Mth.clamp(dynamic, 0, DYNAMIC_VOLUMES.length - 1)];
+    }
+
     /** True while sneak is held, so the pitch follows the mouse instead of snapping. */
     public static boolean isBending() {
         return bending;
@@ -141,6 +147,35 @@ public final class PlayingMode {
         for (int i = 0; i < 3; i++) {
             TrumpetValves.setPressed(i, false);
         }
+        sendState(false, false, 0F);
+    }
+
+    // ----- telling the server, so other players hear it -----
+
+    private static PlayingStatePayload lastSent;
+    private static int ticksSinceSent;
+    /** Re-send this often while playing, so the server's relays never time out. */
+    private static final int KEEP_ALIVE_TICKS = 10;
+
+    private static void sendState(boolean playing, boolean blowing, float concertPitch) {
+        if (Minecraft.getInstance().getConnection() == null) {
+            return;
+        }
+        byte valves = 0;
+        for (int i = 0; i < 3; i++) {
+            if (playing && TrumpetValves.isPressed(i)) {
+                valves |= (byte) (1 << i);
+            }
+        }
+        PlayingStatePayload state = new PlayingStatePayload(playing, blowing, concertPitch, (byte) dynamic, valves);
+        boolean changed = lastSent == null || lastSent.playing() != playing || lastSent.blowing() != blowing
+                || lastSent.dynamic() != state.dynamic() || lastSent.valves() != valves
+                || Math.abs(lastSent.concertPitch() - concertPitch) > 0.01F;
+        if (changed || (playing && ++ticksSinceSent >= KEEP_ALIVE_TICKS)) {
+            PacketDistributor.sendToServer(state);
+            lastSent = state;
+            ticksSinceSent = 0;
+        }
     }
 
     // ----- staying in or leaving the mode -----
@@ -175,6 +210,7 @@ public final class PlayingMode {
             blowing = mc.screen == null && mc.options.keyAttack.isDown();
             voice.setVolume(volume());
             voice.tick(blowing, TrumpetPitch.toConcert(writtenPitch));
+            sendState(true, blowing, (float) TrumpetPitch.toConcert(writtenPitch));
             if (blowing) {
                 SoundParticles.tick(player, writtenPitch);
             }

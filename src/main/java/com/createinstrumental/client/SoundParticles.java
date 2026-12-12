@@ -11,10 +11,9 @@ import net.minecraft.world.phys.Vec3;
  * note now and then, coloured by the note being played (one colour per pitch class).
  */
 public final class SoundParticles {
-    private static int tick;
-
     public static void tick(Player player, double writtenPitch) {
-        tick++;
+        // per player, so several trumpets keep their own rhythm
+        int tick = player.tickCount;
         Vec3 bell = bellPosition(player);
         Vec3 forward = Vec3.directionFromRotation(0F, player.yBodyRot);
         if (tick % 3 == 0) {

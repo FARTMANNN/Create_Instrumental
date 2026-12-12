@@ -5,6 +5,8 @@ import com.createinstrumental.client.sound.TrumpetVoice;
 import com.createinstrumental.item.InstrumentItem;
 import com.createinstrumental.item.TrumpetItem;
 import com.createinstrumental.music.TrumpetPitch;
+import com.createinstrumental.network.TootPayload;
+import net.neoforged.neoforge.network.PacketDistributor;
 import net.minecraft.client.Minecraft;
 import net.minecraft.util.RandomSource;
 import net.neoforged.api.distmarker.Dist;
@@ -20,7 +22,7 @@ import net.neoforged.neoforge.client.event.InputEvent;
 @EventBusSubscriber(modid = CreateInstrumental.MOD_ID, value = Dist.CLIENT)
 public final class HeldInstrumentEvents {
     /** How long a toot is held before it is released, in ticks. */
-    private static final int TOOT_TICKS = 5;
+    public static final int TOOT_TICKS = 5;
     private static final RandomSource RANDOM = RandomSource.create();
 
     private static TrumpetVoice toot;
@@ -50,6 +52,9 @@ public final class HeldInstrumentEvents {
         int partial = TrumpetPitch.LOWEST_PARTIAL + RANDOM.nextInt(5);
         int lowering = TrumpetPitch.valveLowering(RANDOM.nextBoolean(), RANDOM.nextBoolean(), RANDOM.nextInt(4) == 0);
         tootPitch = TrumpetPitch.toConcert(TrumpetPitch.openNote(partial) - lowering);
+        if (mc.getConnection() != null) {
+            PacketDistributor.sendToServer(new TootPayload(0, (float) tootPitch));
+        }
         toot = new TrumpetVoice(mc.player);
         toot.setVolume(0.7F);
         tootTicksLeft = TOOT_TICKS;

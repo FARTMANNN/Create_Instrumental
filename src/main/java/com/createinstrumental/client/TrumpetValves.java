@@ -6,8 +6,7 @@ import net.minecraft.util.Mth;
  * Local player's valve state. Holds which valves are pressed and a smoothed
  * 0..1 press amount per valve for the renderer.
  *
- * <p>For now this only tracks the local player, so every trumpet on screen shows
- * the local valves. Per-player state gets synced when notes go multiplayer.
+ * <p>Other players' valves come from the server, see {@link RemotePlayers}.
  */
 public final class TrumpetValves {
     /** How far a valve cap travels when fully pressed, in model pixels. */

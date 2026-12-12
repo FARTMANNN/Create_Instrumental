@@ -19,7 +19,11 @@ public final class TrumpetArmPose {
     public static final EnumProxy<HumanoidModel.ArmPose> PROXY = new EnumProxy<>(
             HumanoidModel.ArmPose.class, true, (IArmPoseTransformer) TrumpetArmPose::apply);
 
+    /** The entity posed most recently: its held trumpet is drawn next, so the renderer reads its valves. */
+    public static LivingEntity lastPosed;
+
     public static void apply(HumanoidModel<?> model, LivingEntity entity, HumanoidArm arm) {
+        lastPosed = entity;
         boolean right = arm == HumanoidArm.RIGHT;
         var holding = right ? model.rightArm : model.leftArm;
         var support = right ? model.leftArm : model.rightArm;
